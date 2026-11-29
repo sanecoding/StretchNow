@@ -35,7 +35,7 @@ class _RoutinePlayerScreenState extends State<RoutinePlayerScreen>
 
   bool _isInPrep = false;
   double _prepElapsed = 0;
-  int _prepDuration = 5;
+  int _prepDuration = 3;
 
   double _stepElapsed = 0;
   int _completedRepsInStep = 0;

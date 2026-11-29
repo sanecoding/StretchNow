@@ -83,7 +83,7 @@ class AboutScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Flow smoothly from the floor block (#1–5) through plank and Child\'s Pose to Cobra (#6–7) to standing mobility and finishers (#8–12).',
+                        'Flow smoothly from the floor block (#1–4) through plank and Child\'s Pose to Cobra (#5–6) to standing mobility and finishers (#7–12).',
                         style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
                         textAlign: TextAlign.center,
                       ),

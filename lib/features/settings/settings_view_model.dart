@@ -28,7 +28,7 @@ class SettingsViewModel extends ChangeNotifier {
   int _dailyGoal = 1;
   int get dailyGoal => _dailyGoal;
 
-  int _prepSeconds = 5;
+  int _prepSeconds = 3;
   int get prepSeconds => _prepSeconds;
 
   RoutineTier _selectedTier = RoutineTier.sweatless;
@@ -42,7 +42,7 @@ class SettingsViewModel extends ChangeNotifier {
         .clamp(1, 5);
     _prepSeconds = _storageService.getSettingInt(
       AppConstants.keyPrepSeconds,
-      defaultValue: 5,
+      defaultValue: 3,
     );
     _selectedTier = RoutineTier.fromId(
       _storageService.getSettingString(AppConstants.keySelectedTier),

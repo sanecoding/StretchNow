@@ -219,16 +219,8 @@ class _ExerciseMotionPlayerState extends State<ExerciseMotionPlayer>
         return 'REST FLAT';
       case MotionCue.bridge:
         return t < 0.5 ? 'LIFT HIPS' : 'CONTROLLED LOWER';
-      case MotionCue.proneYtwCycle:
-        if (t < 1 / 3) return 'Y SHAPE';
-        if (t < 2 / 3) return 'T SHAPE';
-        return 'W SHAPE';
-      case MotionCue.proneY:
-        return 'Y SHAPE';
-      case MotionCue.proneT:
-        return 'T SHAPE';
-      case MotionCue.proneW:
-        return 'W SHAPE';
+      case MotionCue.standingReverseFly:
+        return t < 0.55 ? 'SQUEEZE BACK' : 'CONTROLLED RETURN';
       case MotionCue.pushupKnees:
         return 'KNEES DOWN';
       case MotionCue.pushupStandard:

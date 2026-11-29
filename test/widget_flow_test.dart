@@ -74,18 +74,18 @@ void main() {
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Exercise Motions'), findsOneWidget);
 
-      // Open Prone Y-T-W detail sheet and tap shapes
+      // Open Push-Ups (#4) detail sheet and tap variations
       await tester.drag(find.byType(CustomScrollView), const Offset(0, -180));
       await tester.pump(const Duration(milliseconds: 150));
-      await tester.tap(find.text('Prone Y-T-W Raises'));
+      await tester.tap(find.text('Push-Ups'));
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pump(const Duration(milliseconds: 250));
-      expect(find.text('Y Shape'), findsOneWidget);
-      await tester.drag(find.text('Y-T-W Sequence'), const Offset(-340, 0));
+      expect(find.text('STANDARD'), findsOneWidget);
+      await tester.drag(find.text('Standard'), const Offset(-200, 0));
       await tester.pump(const Duration(milliseconds: 150));
-      await tester.tap(find.text('W Shape'));
+      await tester.tap(find.text('Feet Elevated'));
       await tester.pump(const Duration(milliseconds: 150));
-      expect(find.text('W SHAPE'), findsOneWidget);
+      expect(find.text('FEET ELEVATED'), findsOneWidget);
 
       // Scroll down to CTA inside sheet and launch from #4
       final sheetScrollable = find.descendant(
@@ -103,7 +103,7 @@ void main() {
       await tester.tap(find.text('Start From #4'));
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pump();
-      expect(find.text('Prone Y-T-W Raises'), findsWidgets);
+      expect(find.text('Push-Ups'), findsWidgets);
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pump();
@@ -135,6 +135,13 @@ void main() {
       await tester.tap(find.text('Settings'));
       await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Default Exercise Option'), findsOneWidget);
+      final chip3s = tester.widget<ChoiceChip>(
+        find.ancestor(
+          of: find.text('3s'),
+          matching: find.byType(ChoiceChip),
+        ),
+      );
+      expect(chip3s.selected, isTrue);
     },
   );
 
@@ -214,7 +221,7 @@ void main() {
         find.text('All 12 full-body routine moves · Sweatless targets shown'),
         findsOneWidget,
       );
-      expect(find.text('5 / shape'), findsWidgets);
+      expect(find.text('10 reps'), findsWidgets);
 
       await tester.tap(find.text('Halfway'));
       await tester.pump(const Duration(milliseconds: 100));
@@ -222,7 +229,7 @@ void main() {
         find.text('All 12 full-body routine moves · Halfway targets shown'),
         findsOneWidget,
       );
-      expect(find.text('3 / shape'), findsWidgets);
+      expect(find.text('5 reps'), findsWidgets);
 
       await tester.tap(find.text('Sweaty'));
       await tester.pump(const Duration(milliseconds: 100));
@@ -230,7 +237,7 @@ void main() {
         find.text('All 12 full-body routine moves · Sweaty targets shown'),
         findsOneWidget,
       );
-      expect(find.text('8 / shape'), findsWidgets);
+      expect(find.text('20 reps'), findsWidgets);
 
       await tester.tap(find.text('Intense'));
       await tester.pump(const Duration(milliseconds: 100));
@@ -238,7 +245,7 @@ void main() {
         find.text('All 12 full-body routine moves · Intense targets shown'),
         findsOneWidget,
       );
-      expect(find.text('10 / shape'), findsWidgets);
+      expect(find.text('30 reps'), findsWidgets);
 
       // Scroll to Push-Ups and verify Standard shows first even when Intense is active
       final motionsScrollable = find.descendant(

@@ -17,12 +17,12 @@ void main() {
         'Spinal Twist',
         'Hamstring Bridge',
         'Hollow Body Hold',
-        'Prone Y-T-W Raises',
         'Push-Ups',
         'Standard Plank',
         'Kneeling Child\'s Pose to Cobra',
         'Neck Rotations',
         'Bending Crossover Toe Touch',
+        'Standing Reverse Fly',
         'Left & Right IT Band Stretch',
         'Skipping Scissors',
         'Squats',
@@ -33,24 +33,24 @@ void main() {
         expect(routine[i].name, expectedNames[i]);
       }
 
-      // Flow note: #1-5 are all on the floor
+      // Flow blocks: #1-4 floor, #5-6 plank & spine, #7-12 standing & finisher
       expect(
         StretchExercise.byBlock(RoutineBlock.floorBlock)
             .map((e) => e.number)
             .toList(),
-        [1, 2, 3, 4, 5],
+        [1, 2, 3, 4],
       );
       expect(
         StretchExercise.byBlock(RoutineBlock.plankMobility)
             .map((e) => e.number)
             .toList(),
-        [6, 7],
+        [5, 6],
       );
       expect(
         StretchExercise.byBlock(RoutineBlock.standingFinisher)
             .map((e) => e.number)
             .toList(),
-        [8, 9, 10, 11, 12],
+        [7, 8, 9, 10, 11, 12],
       );
     });
 
@@ -76,11 +76,15 @@ void main() {
       expect(hollow.forTier(RoutineTier.sweaty).targetSummary, '20s ×3');
       expect(hollow.forTier(RoutineTier.intense).targetSummary, '30s ×3');
 
-      final ytw = StretchExercise.findById('prone_ytw_raises')!;
-      expect(ytw.forTier(RoutineTier.halfway).steps.length, 3);
-      expect(ytw.forTier(RoutineTier.sweatless).targetSummary, '5 / shape');
-      expect(ytw.forTier(RoutineTier.sweaty).targetSummary, '8 / shape');
-      expect(ytw.forTier(RoutineTier.intense).targetSummary, '10 / shape');
+      final fly = StretchExercise.findById('standing_reverse_fly')!;
+      final toeTouch = StretchExercise.findById('crossover_toe_touch')!;
+      expect(StretchExercise.findById('prone_ytw_raises'), isNull);
+      expect(fly.number, toeTouch.number + 1);
+      expect(fly.block, RoutineBlock.standingFinisher);
+      expect(fly.forTier(RoutineTier.halfway).targetSummary, '5 reps');
+      expect(fly.forTier(RoutineTier.sweatless).targetSummary, '10 reps');
+      expect(fly.forTier(RoutineTier.sweaty).targetSummary, '20 reps');
+      expect(fly.forTier(RoutineTier.intense).targetSummary, '30 reps');
 
       final pushups = StretchExercise.findById('push_ups')!;
       expect(
@@ -114,6 +118,9 @@ void main() {
       final homeVm = HomeViewModel(storage);
       final historyVm = HistoryViewModel(storage);
       final settingsVm = SettingsViewModel(storage, NotificationService());
+
+      expect(homeVm.prepSeconds, 3);
+      expect(settingsVm.prepSeconds, 3);
 
       await homeVm.selectTier(RoutineTier.halfway);
       expect(homeVm.selectedTier, RoutineTier.halfway);

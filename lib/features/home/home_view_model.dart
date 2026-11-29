@@ -23,7 +23,7 @@ class HomeViewModel extends ChangeNotifier {
   int _currentStreak = 0;
   int get currentStreak => _currentStreak;
 
-  int _prepSeconds = 5;
+  int _prepSeconds = 3;
   int get prepSeconds => _prepSeconds;
 
   bool _soundCueEnabled = true;
@@ -94,7 +94,7 @@ class HomeViewModel extends ChangeNotifier {
         .clamp(1, 5);
     _prepSeconds = _storageService.getSettingInt(
       AppConstants.keyPrepSeconds,
-      defaultValue: 5,
+      defaultValue: 3,
     );
     _soundCueEnabled = _storageService.getSettingBool(
       AppConstants.keySoundCueEnabled,

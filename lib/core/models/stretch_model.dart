@@ -63,23 +63,23 @@ enum RoutineTier {
 enum RoutineBlock {
   floorBlock(
     title: 'Floor Block',
-    rangeLabel: '#1–5 · Lying & Push',
-    flowNote:
-        'Rotation → posterior chain → anterior core → upper back/rear delts → pushing',
+    rangeLabel: '#1–4 · Lying & Push',
+    flowNote: 'Rotation → posterior chain → anterior core → pushing',
     icon: Icons.layers_rounded,
     accentColor: Color(0xFF8B5CF6),
   ),
   plankMobility(
     title: 'Plank & Spine',
-    rangeLabel: '#6–7 · Core & Flow',
+    rangeLabel: '#5–6 · Core & Flow',
     flowNote: 'Forearm plank stability into kneeling Child\'s Pose to Cobra',
     icon: Icons.accessibility_new_rounded,
     accentColor: Color(0xFF14B8A6),
   ),
   standingFinisher(
     title: 'Standing & Finisher',
-    rangeLabel: '#8–12 · Upright & Cardio',
-    flowNote: 'Neck mobility → toe touches → IT band → skipping scissors → squats',
+    rangeLabel: '#7–12 · Upright & Cardio',
+    flowNote:
+        'Neck mobility → toe touches → reverse fly → IT band → skipping scissors → squats',
     icon: Icons.directions_run_rounded,
     accentColor: Color(0xFF6366F1),
   );
@@ -104,12 +104,12 @@ enum ExerciseMotionId {
   spinalTwist,
   hollowBodyHold,
   hamstringBridge,
-  proneYtw,
   pushUps,
   standardPlank,
   childsPoseToCobra,
   neckRotations,
   crossoverToeTouch,
+  standingReverseFly,
   itBandStretch,
   skippingScissors,
   squats,
@@ -123,10 +123,6 @@ enum MotionCue {
   hollowHold,
   restFlat,
   bridge,
-  proneYtwCycle,
-  proneY,
-  proneT,
-  proneW,
   pushupKnees,
   pushupStandard,
   pushupElevated,
@@ -139,6 +135,7 @@ enum MotionCue {
   neckTiltLeft,
   neckRoll,
   toeTouchAlternating,
+  standingReverseFly,
   itBandAlternating,
   itBandLeft,
   itBandRight,
@@ -259,38 +256,6 @@ class StretchExercise {
       }
     }
     return steps;
-  }
-
-  static List<ExercisePhaseStep> _proneYtwSteps(int repsPerShape) {
-    return [
-      ExercisePhaseStep(
-        title: 'Y Raises',
-        instruction:
-            'Lie face down, raise arms overhead into a Y with thumbs pointing up.',
-        motionCue: MotionCue.proneY,
-        isRepBased: true,
-        targetReps: repsPerShape,
-        secondsPerRep: 2.3,
-      ),
-      ExercisePhaseStep(
-        title: 'T Raises',
-        instruction:
-            'Extend arms straight out to the sides in a T and squeeze shoulder blades.',
-        motionCue: MotionCue.proneT,
-        isRepBased: true,
-        targetReps: repsPerShape,
-        secondsPerRep: 2.3,
-      ),
-      ExercisePhaseStep(
-        title: 'W Raises',
-        instruction:
-            'Bend elbows back into a W beside your ribs and pinch your shoulder blades.',
-        motionCue: MotionCue.proneW,
-        isRepBased: true,
-        targetReps: repsPerShape,
-        secondsPerRep: 2.3,
-      ),
-    ];
   }
 
   static List<ExercisePhaseStep> _neckRoundSteps({
@@ -569,55 +534,9 @@ class StretchExercise {
       },
     ),
 
-    // 4. Prone Y-T-W raises
+    // 4. Push-ups
     StretchExercise(
       number: 4,
-      id: 'prone_ytw_raises',
-      name: 'Prone Y-T-W Raises',
-      shortCue: 'Lying face down, lift arms in Y, then T, then W shapes, squeeze shoulder blades',
-      description:
-          'Lie face down with forehead hovering lightly off the mat. Lift straight arms overhead in a Y shape, then straight out to the sides in a T, then bend elbows back into a W while squeezing your shoulder blades together.',
-      focusArea: 'Upper Back & Rear Delts',
-      block: RoutineBlock.floorBlock,
-      motionId: ExerciseMotionId.proneYtw,
-      previewCycleSeconds: 6.6,
-      previewOptions: const [
-        MotionPreviewOption('Y-T-W Sequence', MotionCue.proneYtwCycle),
-        MotionPreviewOption('Y Shape', MotionCue.proneY),
-        MotionPreviewOption('T Shape', MotionCue.proneT),
-        MotionPreviewOption('W Shape', MotionCue.proneW),
-      ],
-      prescriptions: {
-        RoutineTier.halfway: TierPrescription(
-          targetSummary: '3 / shape',
-          detailText: '3 Y + 3 T + 3 W (9 total)',
-          variantTag: '½ of 5–10 range',
-          steps: _proneYtwSteps(3),
-        ),
-        RoutineTier.sweatless: TierPrescription(
-          targetSummary: '5 / shape',
-          detailText: '5 Y + 5 T + 5 W (15 total)',
-          variantTag: '5–10 per shape',
-          steps: _proneYtwSteps(5),
-        ),
-        RoutineTier.sweaty: TierPrescription(
-          targetSummary: '8 / shape',
-          detailText: '8 Y + 8 T + 8 W (24 total)',
-          variantTag: '5–10 per shape',
-          steps: _proneYtwSteps(8),
-        ),
-        RoutineTier.intense: TierPrescription(
-          targetSummary: '10 / shape',
-          detailText: '10 Y + 10 T + 10 W (30 total)',
-          variantTag: '5–10 per shape',
-          steps: _proneYtwSteps(10),
-        ),
-      },
-    ),
-
-    // 5. Push-ups
-    StretchExercise(
-      number: 5,
       id: 'push_ups',
       name: 'Push-Ups',
       shortCue: 'Knees down → standard → feet elevated for advanced',
@@ -696,9 +615,9 @@ class StretchExercise {
       },
     ),
 
-    // 6. Standard plank
+    // 5. Standard plank
     StretchExercise(
-      number: 6,
+      number: 5,
       id: 'standard_plank',
       name: 'Standard Plank',
       shortCue: 'Forearms and toes, body in straight line',
@@ -763,9 +682,9 @@ class StretchExercise {
       },
     ),
 
-    // 7. Kneeling Child's Pose to Cobra
+    // 6. Kneeling Child's Pose to Cobra
     StretchExercise(
-      number: 7,
+      number: 6,
       id: 'childs_pose_to_cobra',
       name: 'Kneeling Child\'s Pose to Cobra',
       shortCue: 'Hips back to heels, arms forward → slide forward, lift chest, arms straight',
@@ -830,9 +749,9 @@ class StretchExercise {
       },
     ),
 
-    // 8. Neck rotations
+    // 7. Neck rotations
     StretchExercise(
-      number: 8,
+      number: 7,
       id: 'neck_rotations',
       name: 'Neck Rotations',
       shortCue: 'Right 5s → left 5s → ear right 5s → ear left 5s → slow roll',
@@ -878,9 +797,9 @@ class StretchExercise {
       },
     ),
 
-    // 9. Bending crossover toe touch
+    // 8. Bending crossover toe touch
     StretchExercise(
-      number: 9,
+      number: 8,
       id: 'crossover_toe_touch',
       name: 'Bending Crossover Toe Touch',
       shortCue: 'Bend over with legs spread apart, touch opposite toe while swinging other arm up',
@@ -947,6 +866,86 @@ class StretchExercise {
               isRepBased: true,
               targetReps: 30,
               secondsPerRep: 2.5,
+            ),
+          ],
+        ),
+      },
+    ),
+
+    // 9. Standing reverse fly
+    StretchExercise(
+      number: 9,
+      id: 'standing_reverse_fly',
+      name: 'Standing Reverse Fly',
+      shortCue:
+          'Stand tall, hinge slightly forward, squeeze shoulder blades pulling bent arms back',
+      description:
+          'Stand tall with feet hip-width apart and hinge slightly forward at the hips with a flat back. Keeping your arms slightly bent and close to your body, pull them back while squeezing your shoulder blades together cleanly on every rep.',
+      focusArea: 'Upper Back & Rear Delts',
+      block: RoutineBlock.standingFinisher,
+      motionId: ExerciseMotionId.standingReverseFly,
+      previewCycleSeconds: 2.4,
+      previewOptions: const [
+        MotionPreviewOption('Reverse Fly', MotionCue.standingReverseFly),
+      ],
+      prescriptions: const {
+        RoutineTier.halfway: TierPrescription(
+          targetSummary: '5 reps',
+          detailText: '5 controlled reverse flyes',
+          steps: [
+            ExercisePhaseStep(
+              title: 'Standing Reverse Fly',
+              instruction:
+                  'Hinge slightly forward, keep arms slightly bent & close, squeeze shoulder blades back.',
+              motionCue: MotionCue.standingReverseFly,
+              isRepBased: true,
+              targetReps: 5,
+              secondsPerRep: 2.4,
+            ),
+          ],
+        ),
+        RoutineTier.sweatless: TierPrescription(
+          targetSummary: '10 reps',
+          detailText: '10 controlled reverse flyes',
+          steps: [
+            ExercisePhaseStep(
+              title: 'Standing Reverse Fly',
+              instruction:
+                  'Keep arms slightly bent and close to your sides as you squeeze your upper back.',
+              motionCue: MotionCue.standingReverseFly,
+              isRepBased: true,
+              targetReps: 10,
+              secondsPerRep: 2.4,
+            ),
+          ],
+        ),
+        RoutineTier.sweaty: TierPrescription(
+          targetSummary: '20 reps',
+          detailText: '20 controlled reverse flyes',
+          steps: [
+            ExercisePhaseStep(
+              title: 'Standing Reverse Fly',
+              instruction:
+                  'Brief pinch between the shoulder blades at the top of each rep.',
+              motionCue: MotionCue.standingReverseFly,
+              isRepBased: true,
+              targetReps: 20,
+              secondsPerRep: 2.3,
+            ),
+          ],
+        ),
+        RoutineTier.intense: TierPrescription(
+          targetSummary: '30 reps',
+          detailText: '30 controlled reverse flyes',
+          steps: [
+            ExercisePhaseStep(
+              title: 'Standing Reverse Fly',
+              instruction:
+                  'Steady posture with slight hip hinge; keep arms tight and control the return.',
+              motionCue: MotionCue.standingReverseFly,
+              isRepBased: true,
+              targetReps: 30,
+              secondsPerRep: 2.2,
             ),
           ],
         ),

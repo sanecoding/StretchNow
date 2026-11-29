@@ -68,8 +68,6 @@ class ExerciseMotionPainter extends CustomPainter {
         _paintHollowBodyHold(ctx, progress, cue);
       case ExerciseMotionId.hamstringBridge:
         _paintHamstringBridge(ctx, progress);
-      case ExerciseMotionId.proneYtw:
-        _paintProneYtw(ctx, progress, cue);
       case ExerciseMotionId.pushUps:
         _paintPushUps(ctx, progress, cue);
       case ExerciseMotionId.standardPlank:
@@ -80,6 +78,8 @@ class ExerciseMotionPainter extends CustomPainter {
         _paintNeckRotations(ctx, progress, cue);
       case ExerciseMotionId.crossoverToeTouch:
         _paintCrossoverToeTouch(ctx, progress);
+      case ExerciseMotionId.standingReverseFly:
+        _paintStandingReverseFly(ctx, progress);
       case ExerciseMotionId.itBandStretch:
         _paintItBandStretch(ctx, progress, cue);
       case ExerciseMotionId.skippingScissors:
@@ -318,21 +318,35 @@ class _PaintContext {
     }
   }
 
-  void drawStageLetter(String letter, Offset pos) {
-    if (compact) return;
-    final tp = TextPainter(
-      text: TextSpan(
-        text: letter,
-        style: TextStyle(
-          color: accent.withValues(alpha: 0.82),
-          fontSize: 24 * s,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 1,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
+  /// Draws a side-profile head lying face-up with a clear upward nose and eye
+  /// oriented away from the floor toward the ceiling/toes.
+  void drawSupineProfileHead(
+    Offset center,
+    Offset neck, {
+    double radius = 13.0,
+  }) {
+    final r = radius * s;
+    final axis = center - neck;
+    final len = axis.distance;
+    final u = len > 1e-6 ? axis / len : const Offset(-1, 0);
+    // Screen coordinates: +y is down, so for head on the left looking up
+    // toward ceiling & toes on the right, normal n = (-u.dy, u.dx) points up/right.
+    final n = Offset(-u.dy, u.dx);
+
+    canvas.drawCircle(center, r, Paint()..color = primary);
+    canvas.drawCircle(
+      center + n * r * 0.90 + u * r * 0.04,
+      3.1 * s,
+      Paint()..color = primary,
+    );
+
+    final featureColor =
+        isDark ? const Color(0xFF14131A) : Colors.white.withValues(alpha: 0.94);
+    canvas.drawCircle(
+      center + n * r * 0.42 + u * r * 0.28,
+      1.9 * s,
+      Paint()..color = featureColor,
+    );
   }
 }
 
@@ -444,22 +458,25 @@ void _paintHollowBodyHold(_PaintContext ctx, double t, MotionCue cue) {
   final breath = math.sin(t * math.pi * 8) * 0.005;
   final pt = ctx.pt;
 
-  // Flat rest vs banana hollow dish
+  // Flat supine rest vs banana hollow dish (face & toes clearly pointing UP)
   final lowBack = pt(0.47, 0.75 + (1 - holdAmt) * 0.005);
   final shoulders = _lerp(pt(0.30, 0.745), pt(0.31, 0.625 + breath), holdAmt);
-  final head = _lerp(pt(0.21, 0.725), pt(0.23, 0.56 + breath), holdAmt);
-  final elbow = _lerp(pt(0.21, 0.755), pt(0.19, 0.54 + breath), holdAmt);
-  final hand = _lerp(pt(0.12, 0.76), pt(0.10, 0.48 + breath), holdAmt);
+  final head = _lerp(pt(0.21, 0.715), pt(0.24, 0.53 + breath), holdAmt);
+  // Arms extend along ear/back line without covering the upward-facing face
+  final elbow = _lerp(pt(0.20, 0.76), pt(0.175, 0.59 + breath), holdAmt);
+  final hand = _lerp(pt(0.11, 0.76), pt(0.085, 0.535 + breath), holdAmt);
 
   final pelvis = _lerp(pt(0.57, 0.75), pt(0.57, 0.735), holdAmt);
   final knee = _lerp(pt(0.71, 0.75), pt(0.71, 0.685 - breath), holdAmt);
-  final ankle = _lerp(pt(0.84, 0.75), pt(0.85, 0.615 - breath), holdAmt);
+  final ankle = _lerp(pt(0.84, 0.75), pt(0.845, 0.615 - breath), holdAmt);
+  final toe = _lerp(pt(0.85, 0.695), pt(0.86, 0.56 - breath), holdAmt);
 
   // Far arm & far leg
   ctx.drawLimb(shoulders, elbow, 7.5, ctx.far);
   ctx.drawLimb(elbow, hand, 6.5, ctx.far);
   ctx.drawLimb(pelvis, knee, 11.5, ctx.far);
   ctx.drawLimb(knee, ankle, 9.5, ctx.far);
+  ctx.drawLimb(ankle, toe, 5.8, ctx.far);
 
   // Lower-back contact glow when engaged
   if (holdAmt > 0.5) {
@@ -469,13 +486,14 @@ void _paintHollowBodyHold(_PaintContext ctx, double t, MotionCue cue) {
   // Spine + pelvis
   ctx.drawCurvedSpine(pelvis, lowBack, shoulders, 16.5, ctx.primary);
 
-  // Near leg
+  // Near leg with upward-pointing toes
   ctx.drawLimb(pelvis, knee, 12.0, ctx.primary);
   ctx.drawLimb(knee, ankle, 9.8, ctx.primary);
+  ctx.drawLimb(ankle, toe, 6.2, ctx.primary);
 
-  // Neck, head & near arm overhead
+  // Neck, upward-facing profile head & near arm overhead
   ctx.drawLimb(shoulders, head, 8.0, ctx.primary);
-  ctx.drawHead(head, radius: 12.5);
+  ctx.drawSupineProfileHead(head, shoulders, radius: 13.0);
   ctx.drawLimb(shoulders, elbow, 8.2, ctx.primary);
   ctx.drawLimb(elbow, hand, 7.0, ctx.primary);
 }
@@ -539,94 +557,7 @@ void _paintHamstringBridge(_PaintContext ctx, double t) {
 }
 
 // -----------------------------------------------------------------------------
-// 4. PRONE Y-T-W RAISES (Elevated overhead prone view on vertical mat)
-// -----------------------------------------------------------------------------
-void _paintProneYtw(_PaintContext ctx, double t, MotionCue cue) {
-  ctx.drawVerticalMat(left: 0.31, right: 0.69, top: 0.14, bottom: 0.92);
-
-  String activeShape;
-  double localT;
-  if (cue == MotionCue.proneY) {
-    activeShape = 'Y';
-    localT = t;
-  } else if (cue == MotionCue.proneT) {
-    activeShape = 'T';
-    localT = t;
-  } else if (cue == MotionCue.proneW) {
-    activeShape = 'W';
-    localT = t;
-  } else {
-    if (t < 1 / 3) {
-      activeShape = 'Y';
-      localT = t * 3.0;
-    } else if (t < 2 / 3) {
-      activeShape = 'T';
-      localT = (t - 1 / 3) * 3.0;
-    } else {
-      activeShape = 'W';
-      localT = (t - 2 / 3) * 3.0;
-    }
-  }
-
-  final lift = _easePingPong(localT);
-  final pt = ctx.pt;
-
-  final head = pt(0.50, 0.25 - lift * 0.015);
-  final shoulderL = pt(0.41, 0.35 - lift * 0.012);
-  final shoulderR = pt(0.59, 0.35 - lift * 0.012);
-  final chest = pt(0.50, 0.35 - lift * 0.012);
-  final pelvis = pt(0.50, 0.57);
-  final footL = pt(0.44, 0.87);
-  final footR = pt(0.56, 0.87);
-
-  // Legs extended on mat
-  ctx.drawLimb(pt(0.46, 0.57), footL, 11.5, ctx.far);
-  ctx.drawLimb(pt(0.54, 0.57), footR, 11.5, ctx.far);
-
-  // Torso
-  ctx.drawLimb(pelvis, chest, 18.0, ctx.primary);
-  ctx.drawLimb(shoulderL, shoulderR, 12.0, ctx.primary);
-
-  // Scapula squeeze glow
-  if (lift > 0.35) {
-    ctx.drawGlowBand(shoulderL, shoulderR, 9.0);
-  }
-
-  // Arms forming Y, T, or W
-  late final Offset elbowL, handL, elbowR, handR;
-  final dy = lift * 0.032;
-  if (activeShape == 'Y') {
-    elbowL = pt(0.34, 0.24 - dy * 0.6);
-    handL = pt(0.26, 0.14 - dy);
-    elbowR = pt(0.66, 0.24 - dy * 0.6);
-    handR = pt(0.74, 0.14 - dy);
-  } else if (activeShape == 'T') {
-    elbowL = pt(0.28, 0.35 - dy * 0.6);
-    handL = pt(0.14, 0.35 - dy);
-    elbowR = pt(0.72, 0.35 - dy * 0.6);
-    handR = pt(0.86, 0.35 - dy);
-  } else {
-    // W shape: elbows tucked back toward ribs, hands forward
-    elbowL = pt(0.32, 0.44 - dy * 0.6);
-    handL = pt(0.29, 0.26 - dy);
-    elbowR = pt(0.68, 0.44 - dy * 0.6);
-    handR = pt(0.71, 0.26 - dy);
-  }
-
-  ctx.drawLimb(shoulderL, elbowL, 8.8, ctx.primary);
-  ctx.drawLimb(elbowL, handL, 7.6, ctx.primary);
-  ctx.drawLimb(shoulderR, elbowR, 8.8, ctx.primary);
-  ctx.drawLimb(elbowR, handR, 7.6, ctx.primary);
-  ctx.drawJoint(handL, 4.0);
-  ctx.drawJoint(handR, 4.0);
-
-  // Head
-  ctx.drawHead(head, radius: 12.5);
-  ctx.drawStageLetter(activeShape, pt(0.83, 0.18));
-}
-
-// -----------------------------------------------------------------------------
-// 5. PUSH-UPS (Knees down -> Standard -> Feet elevated)
+// 4. PUSH-UPS (Knees down -> Standard -> Feet elevated)
 // -----------------------------------------------------------------------------
 void _paintPushUps(_PaintContext ctx, double t, MotionCue cue) {
   ctx.drawFloorMat(y: 0.785);
@@ -971,6 +902,87 @@ void _paintCrossoverToeTouch(_PaintContext ctx, double t) {
       0.08,
       goingRight ? math.pi * 0.75 : math.pi * 0.25,
       goingRight ? -math.pi * 0.5 : math.pi * 0.5,
+    );
+  }
+}
+
+// -----------------------------------------------------------------------------
+// 9. STANDING REVERSE FLY (Slight hinge forward, bent arms close, pull back)
+// -----------------------------------------------------------------------------
+void _paintStandingReverseFly(_PaintContext ctx, double t) {
+  ctx.drawFloorShadow(cx: 0.48, y: 0.85, rx: 0.14, ry: 0.022);
+  final pt = ctx.pt;
+
+  // Pull back with brief scapular squeeze peak, then controlled return
+  final double fly;
+  if (t < 0.38) {
+    fly = _easeInOut(t / 0.38);
+  } else if (t < 0.58) {
+    fly = 1.0;
+  } else {
+    fly = 1.0 - _easeInOut((t - 0.58) / 0.42);
+  }
+
+  // Stand tall with slight forward hip hinge & soft knees
+  final footF = pt(0.51, 0.835);
+  final footB = pt(0.45, 0.835);
+  final kneeF = pt(0.50, 0.69);
+  final kneeB = pt(0.45, 0.69);
+  final hips = pt(0.43, 0.54);
+  final shoulderN = pt(0.525, 0.345 - fly * 0.008);
+  final shoulderF = pt(0.555, 0.34 - fly * 0.008);
+  final head = pt(0.585, 0.24 - fly * 0.008);
+
+  // Slightly bent arms kept close to torso: start forward-down -> pull back & squeeze
+  final elbowF = _lerp(pt(0.56, 0.47), pt(0.415, 0.375), fly);
+  final handF = _lerp(pt(0.59, 0.58), pt(0.37, 0.47), fly);
+  final elbowN = _lerp(pt(0.525, 0.485), pt(0.365, 0.425), fly);
+  final handN = _lerp(pt(0.555, 0.595), pt(0.315, 0.525), fly);
+
+  // Far leg & far arm behind torso
+  ctx.drawLimb(hips, kneeB, 11.5, ctx.far);
+  ctx.drawLimb(kneeB, footB, 9.5, ctx.far);
+  ctx.drawLimb(shoulderF, elbowF, 8.0, ctx.far);
+  ctx.drawLimb(elbowF, handF, 7.0, ctx.far);
+
+  // Upper-back scapular squeeze highlight at pull peak
+  if (fly > 0.35) {
+    ctx.drawGlowBand(pt(0.46, 0.345), shoulderF, 8.5);
+  }
+
+  // Near leg & slightly hinged torso
+  ctx.drawLimb(hips, kneeF, 12.0, ctx.primary);
+  ctx.drawLimb(kneeF, footF, 10.0, ctx.primary);
+  ctx.drawCurvedSpine(
+    hips,
+    pt(0.485, 0.445),
+    shoulderN,
+    17.5,
+    ctx.primary,
+  );
+
+  // Neck & head aligned forward-down along spine
+  ctx.drawLimb(shoulderN, head, 8.0, ctx.primary);
+  ctx.drawHead(
+    head,
+    radius: 12.2,
+    yaw: 0.75,
+    tilt: 0.35,
+    showDirectionDot: !ctx.compact,
+  );
+
+  // Near slightly-bent arm hugging torso line cleanly back
+  ctx.drawLimb(shoulderN, elbowN, 8.6, ctx.primary);
+  ctx.drawLimb(elbowN, handN, 7.4, ctx.primary);
+  ctx.drawJoint(handN, 4.0);
+
+  if (t < 0.48) {
+    ctx.drawCurvedArrow(
+      pt(0.45, 0.47),
+      0.11,
+      0.075,
+      math.pi * 0.22,
+      math.pi * 0.62,
     );
   }
 }
