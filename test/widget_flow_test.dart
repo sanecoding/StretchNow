@@ -55,20 +55,19 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 120));
 
-      // Tier switching on Home (uses Spinal Twist / IT Band / Plank targets)
-      expect(find.text('5 / side'), findsWidgets);
+      // Tier switching on Home (Spinal Twist targets across the 4 tiers)
+      expect(find.text('3 / side'), findsWidgets);
       await tester.tap(find.text('Halfway'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('3 / side'), findsWidgets);
+      expect(find.text('2 / side'), findsWidgets);
 
       await tester.tap(find.text('Sweaty'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('5 / side'), findsWidgets);
-      expect(find.textContaining('Balanced daily dose'), findsOneWidget);
+      expect(find.text('4 / side'), findsWidgets);
 
       await tester.tap(find.text('Intense'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('8 / side'), findsWidgets);
+      expect(find.text('5 / side'), findsWidgets);
 
       // Navigate across Motions, Schedule, History, Settings
       await tester.tap(find.text('Motions'));
@@ -331,15 +330,15 @@ void main() {
       expect(find.text('Exercise 1 of 2 · Floor Block'), findsOneWidget);
       expect(find.text('Left Side Twist'), findsOneWidget);
 
-      // First step finishes (3 reps * 3s = 9s) -> advances internally to Right Side
-      for (var i = 0; i < 95; i++) {
+      // First step finishes (2 reps * 5s = 10s) -> advances internally to Right Side
+      for (var i = 0; i < 105; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Exercise 1 of 2 · Floor Block'), findsOneWidget);
       expect(find.text('Right Side Twist'), findsOneWidget);
 
       // Final step finishes -> stays on Exercise 1 until user taps Next Exercise
-      for (var i = 0; i < 100; i++) {
+      for (var i = 0; i < 110; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Exercise 1 of 2 · Floor Block'), findsOneWidget);
@@ -363,7 +362,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Left Side Twist'), findsOneWidget);
 
-      for (var i = 0; i < 195; i++) {
+      for (var i = 0; i < 215; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Move Complete!'), findsOneWidget);

@@ -65,27 +65,27 @@ void main() {
 
       // Verify key tier mappings
       final twist = StretchExercise.findById('spinal_twist')!;
-      expect(twist.forTier(RoutineTier.halfway).targetSummary, '3 / side');
+      expect(twist.forTier(RoutineTier.halfway).targetSummary, '2 / side');
       expect(twist.forTier(RoutineTier.halfway).steps.first.isRepBased, isTrue);
-      expect(twist.forTier(RoutineTier.halfway).steps.first.secondsPerRep, 3.0);
-      expect(twist.forTier(RoutineTier.sweatless).targetSummary, '5 / side');
+      expect(twist.forTier(RoutineTier.halfway).steps.first.secondsPerRep, 5.0);
+      expect(twist.forTier(RoutineTier.sweatless).targetSummary, '3 / side');
       expect(twist.forTier(RoutineTier.sweatless).steps.first.secondsPerRep, 5.0);
-      expect(twist.forTier(RoutineTier.sweaty).targetSummary, '5 / side');
-      expect(twist.forTier(RoutineTier.sweaty).steps.first.secondsPerRep, 10.0);
-      expect(twist.forTier(RoutineTier.intense).targetSummary, '8 / side');
+      expect(twist.forTier(RoutineTier.sweaty).targetSummary, '4 / side');
+      expect(twist.forTier(RoutineTier.sweaty).steps.first.secondsPerRep, 8.0);
+      expect(twist.forTier(RoutineTier.intense).targetSummary, '5 / side');
       expect(twist.forTier(RoutineTier.intense).steps.first.secondsPerRep, 10.0);
 
       final hollow = StretchExercise.findById('hollow_body_hold')!;
       expect(hollow.forTier(RoutineTier.halfway).targetSummary, '5s ×3');
-      expect(hollow.forTier(RoutineTier.sweatless).targetSummary, '5s ×5');
-      expect(hollow.forTier(RoutineTier.sweaty).targetSummary, '10s ×5');
-      expect(hollow.forTier(RoutineTier.intense).targetSummary, '10s ×10');
+      expect(hollow.forTier(RoutineTier.sweatless).targetSummary, '5s ×4');
+      expect(hollow.forTier(RoutineTier.sweaty).targetSummary, '8s ×4');
+      expect(hollow.forTier(RoutineTier.intense).targetSummary, '10s ×5');
 
       final cobra = StretchExercise.findById('childs_pose_to_cobra')!;
       expect(cobra.forTier(RoutineTier.halfway).targetSummary, '5 reps');
-      expect(cobra.forTier(RoutineTier.sweatless).targetSummary, '8 reps');
-      expect(cobra.forTier(RoutineTier.sweaty).targetSummary, '10 reps');
-      expect(cobra.forTier(RoutineTier.intense).targetSummary, '12 reps');
+      expect(cobra.forTier(RoutineTier.sweatless).targetSummary, '6 reps');
+      expect(cobra.forTier(RoutineTier.sweaty).targetSummary, '8 reps');
+      expect(cobra.forTier(RoutineTier.intense).targetSummary, '10 reps');
       expect(cobra.forTier(RoutineTier.sweatless).steps.first.isRepBased, isTrue);
 
       final fly = StretchExercise.findById('standing_reverse_fly')!;
@@ -125,8 +125,8 @@ void main() {
       final neck = StretchExercise.findById('neck_rotations')!;
       expect(neck.forTier(RoutineTier.halfway).steps.length, 6);
       expect(neck.forTier(RoutineTier.sweatless).steps.length, 6);
-      expect(neck.forTier(RoutineTier.sweaty).steps.length, 12);
-      expect(neck.forTier(RoutineTier.intense).steps.length, 18);
+      expect(neck.forTier(RoutineTier.sweaty).steps.length, 6);
+      expect(neck.forTier(RoutineTier.intense).steps.length, 12);
       expect(neck.forTier(RoutineTier.sweatless).steps.last.motionCue, MotionCue.neckRollReverse);
     });
   });
