@@ -229,14 +229,15 @@ class _ExerciseMotionPlayerState extends State<ExerciseMotionPlayer>
         return 'FEET ELEVATED';
       case MotionCue.plankHold:
         return 'STRAIGHT LINE';
-      case MotionCue.childsPoseToCobra:
-        return (t < 0.25 || t > 0.75) ? 'CHILD\'S POSE' : 'COBRA LIFT';
+      case MotionCue.cobraToChildsPose:
+        return (t < 0.25 || t > 0.75) ? 'COBRA LIFT' : 'CHILD\'S POSE';
       case MotionCue.neckCycle:
-        if (t < 0.16) return 'TURN RIGHT';
-        if (t < 0.32) return 'TURN LEFT';
-        if (t < 0.48) return 'EAR TO RIGHT';
-        if (t < 0.64) return 'EAR TO LEFT';
-        return 'SLOW ROLL (F-R-B-L)';
+        if (t < 0.12) return 'TURN RIGHT';
+        if (t < 0.24) return 'TURN LEFT';
+        if (t < 0.36) return 'EAR TO RIGHT';
+        if (t < 0.48) return 'EAR TO LEFT';
+        if (t < 0.74) return 'SLOW ROLL (F-R-B-L)';
+        return 'REVERSE ROLL (F-L-B-R)';
       case MotionCue.neckTurnRight:
         return 'TURN RIGHT';
       case MotionCue.neckTurnLeft:
@@ -247,6 +248,8 @@ class _ExerciseMotionPlayerState extends State<ExerciseMotionPlayer>
         return 'EAR TO LEFT';
       case MotionCue.neckRoll:
         return 'SLOW ROLL (F-R-B-L)';
+      case MotionCue.neckRollReverse:
+        return 'REVERSE ROLL (F-L-B-R)';
       case MotionCue.toeTouchAlternating:
         return (t < 0.25 || t >= 0.75)
             ? 'RIGHT HAND → LEFT TOE'

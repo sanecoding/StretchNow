@@ -72,8 +72,8 @@ class ExerciseMotionPainter extends CustomPainter {
         _paintPushUps(ctx, progress, cue);
       case ExerciseMotionId.standardPlank:
         _paintStandardPlank(ctx, progress);
-      case ExerciseMotionId.childsPoseToCobra:
-        _paintChildsPoseToCobra(ctx, progress);
+      case ExerciseMotionId.cobraToChildsPose:
+        _paintCobraToChildsPose(ctx, progress);
       case ExerciseMotionId.neckRotations:
         _paintNeckRotations(ctx, progress, cue);
       case ExerciseMotionId.crossoverToeTouch:
@@ -355,6 +355,12 @@ double _easePingPong(double t) {
   return Curves.easeInOut.transform(tri.clamp(0.0, 1.0));
 }
 
+double _easeHoldPingPong(double t) {
+  if (t < 0.22) return Curves.easeInOut.transform((t / 0.22).clamp(0.0, 1.0));
+  if (t <= 0.78) return 1.0;
+  return 1.0 - Curves.easeInOut.transform(((t - 0.78) / 0.22).clamp(0.0, 1.0));
+}
+
 double _easeInOut(double t) => Curves.easeInOut.transform(t.clamp(0.0, 1.0));
 
 Offset _lerp(Offset a, Offset b, double t) => Offset.lerp(a, b, t)!;
@@ -366,14 +372,13 @@ void _paintSpinalTwist(_PaintContext ctx, double t, MotionCue cue) {
   ctx.drawVerticalMat(left: 0.30, right: 0.70, top: 0.08, bottom: 0.90);
 
   double kneeDir; // -1 = left, +1 = right
+  final breath = math.sin(t * math.pi * 6) * 0.02;
   if (cue == MotionCue.twistLeft) {
-    final enter = _easeInOut((t / 0.14).clamp(0.0, 1.0));
-    final breath = math.sin(t * math.pi * 8) * 0.03;
-    kneeDir = -(ctx.isPreview ? _easePingPong(t) * 0.95 : enter * 0.95 + breath);
+    final hold = _easeHoldPingPong(t);
+    kneeDir = -(hold * 0.95 + (hold > 0.85 ? breath : 0.0));
   } else if (cue == MotionCue.twistRight) {
-    final enter = _easeInOut((t / 0.14).clamp(0.0, 1.0));
-    final breath = math.sin(t * math.pi * 8) * 0.03;
-    kneeDir = ctx.isPreview ? _easePingPong(t) * 0.95 : enter * 0.95 + breath;
+    final hold = _easeHoldPingPong(t);
+    kneeDir = hold * 0.95 + (hold > 0.85 ? breath : 0.0);
   } else {
     // Full L <-> R sweep with gentle pauses on each side
     final wave = math.sin(t * math.pi * 2);
@@ -655,12 +660,12 @@ void _paintStandardPlank(_PaintContext ctx, double t) {
 }
 
 // -----------------------------------------------------------------------------
-// 7. KNEELING CHILD'S POSE TO COBRA (Smooth slide flow on mat)
+// 6. KNEELING COBRA TO CHILD'S POSE (Starts lifted in Cobra, slides to Child's Pose)
 // -----------------------------------------------------------------------------
-void _paintChildsPoseToCobra(_PaintContext ctx, double t) {
+void _paintCobraToChildsPose(_PaintContext ctx, double t) {
   ctx.drawFloorMat(y: 0.785);
 
-  final flow = _easePingPong(t); // 0 = Child's Pose, 1 = Cobra
+  final flow = 1.0 - _easePingPong(t); // 1 = Cobra (start/end), 0 = Child's Pose
   final pt = ctx.pt;
 
   final foot = _lerp(pt(0.17, 0.755), pt(0.12, 0.755), flow);
@@ -694,12 +699,19 @@ void _paintChildsPoseToCobra(_PaintContext ctx, double t) {
   ctx.drawHead(head, radius: 12.0);
 
   if (flow > 0.15 && flow < 0.85) {
-    ctx.drawCurvedArrow(pt(0.56, 0.52), 0.16, 0.14, -math.pi * 0.85, math.pi * 0.5);
+    final goingBack = t < 0.5;
+    ctx.drawCurvedArrow(
+      pt(0.56, 0.52),
+      0.16,
+      0.14,
+      goingBack ? -math.pi * 0.35 : -math.pi * 0.85,
+      goingBack ? -math.pi * 0.5 : math.pi * 0.5,
+    );
   }
 }
 
 // -----------------------------------------------------------------------------
-// 8. NECK ROTATIONS (Front upper-body bust view)
+// 7. NECK ROTATIONS (Front upper-body bust view)
 // -----------------------------------------------------------------------------
 void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
   final pt = ctx.pt;
@@ -710,6 +722,7 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
   double pitchY = 0.0; // vertical nod offset for roll
   double rollAngle = 0.0;
   bool showRollHalo = false;
+  bool isReverseRoll = false;
 
   if (cue == MotionCue.neckTurnRight) {
     yaw = ctx.isPreview ? _easePingPong(t) * 0.95 : _easeInOut((t / 0.25).clamp(0.0, 1.0)) * 0.95;
@@ -727,18 +740,27 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
     pitchY = pitch * 0.085; // +front -> 0 right -> -back -> 0 left
     tilt = math.sin(angle) * 0.68;
     showRollHalo = true;
+  } else if (cue == MotionCue.neckRollReverse) {
+    final angle = -t * math.pi * 2;
+    rollAngle = angle;
+    yaw = math.sin(angle) * 0.75;
+    pitch = math.cos(angle);
+    pitchY = pitch * 0.085; // +front -> 0 left -> -back -> 0 right
+    tilt = math.sin(angle) * 0.68;
+    showRollHalo = true;
+    isReverseRoll = true;
   } else {
-    // Full 5-stage preview loop (gives Slow Roll a prominent 36% of the loop)
-    if (t < 0.16) {
-      yaw = _easePingPong(t / 0.16) * 0.95;
-    } else if (t < 0.32) {
-      yaw = -_easePingPong((t - 0.16) / 0.16) * 0.95;
+    // Full 6-stage preview loop (gives CW + reverse Slow Roll 52% of loop)
+    if (t < 0.12) {
+      yaw = _easePingPong(t / 0.12) * 0.95;
+    } else if (t < 0.24) {
+      yaw = -_easePingPong((t - 0.12) / 0.12) * 0.95;
+    } else if (t < 0.36) {
+      tilt = _easePingPong((t - 0.24) / 0.12) * 0.78;
     } else if (t < 0.48) {
-      tilt = _easePingPong((t - 0.32) / 0.16) * 0.78;
-    } else if (t < 0.64) {
-      tilt = -_easePingPong((t - 0.48) / 0.16) * 0.78;
-    } else {
-      final rollT = (t - 0.64) / 0.36;
+      tilt = -_easePingPong((t - 0.36) / 0.12) * 0.78;
+    } else if (t < 0.74) {
+      final rollT = (t - 0.48) / 0.26;
       final angle = rollT * math.pi * 2;
       rollAngle = angle;
       yaw = math.sin(angle) * 0.75;
@@ -746,6 +768,16 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
       pitchY = pitch * 0.085;
       tilt = math.sin(angle) * 0.68;
       showRollHalo = true;
+    } else {
+      final rollT = (t - 0.74) / 0.26;
+      final angle = -rollT * math.pi * 2;
+      rollAngle = angle;
+      yaw = math.sin(angle) * 0.75;
+      pitch = math.cos(angle);
+      pitchY = pitch * 0.085;
+      tilt = math.sin(angle) * 0.68;
+      showRollHalo = true;
+      isReverseRoll = true;
     }
   }
 
@@ -795,13 +827,14 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
   );
 
   if (showRollHalo) {
-    // Sweeping front -> right -> back -> left arrow (counter-clockwise from 6 o'clock in screen space)
+    // Forward: front -> right -> back -> left (-sweep from ~6 o'clock)
+    // Reverse: front -> left -> back -> right (+sweep from ~6 o'clock)
     ctx.drawCurvedArrow(
       pt(0.50, 0.365),
       0.21,
       0.16,
-      math.pi * 0.55,
-      -math.pi * 1.65,
+      isReverseRoll ? math.pi * 0.45 : math.pi * 0.55,
+      isReverseRoll ? math.pi * 1.65 : -math.pi * 1.65,
     );
     if (!ctx.compact) {
       final beadPos = pt(

@@ -253,7 +253,8 @@ class _RoutinePlayerScreenState extends State<RoutinePlayerScreen>
         cue == MotionCue.neckTurnLeft ||
         cue == MotionCue.neckTiltRight ||
         cue == MotionCue.neckTiltLeft ||
-        cue == MotionCue.neckRoll) {
+        cue == MotionCue.neckRoll ||
+        cue == MotionCue.neckRollReverse) {
       final total = _step.durationSeconds.clamp(1, 300);
       return (_stepElapsed / total).clamp(0.0, 1.0);
     }
@@ -636,17 +637,18 @@ class _RoutinePlayerScreenState extends State<RoutinePlayerScreen>
               _isExerciseComplete ? 'COMPLETE' : step.title.toUpperCase(),
         ),
 
-        // Sub-step indicator strip if multiple steps (Y-T-W, Neck rounds, Hollow sets, etc.)
+        // Sub-step indicator strip if multiple steps (Twist sides, Neck phases, Hollow sets, etc.)
         if (_steps.length > 1) ...[
           const SizedBox(height: 10),
           Row(
             children: List.generate(_steps.length, (i) {
               final isDone = _isExerciseComplete || i < _stepIndex;
               final isCurrent = !_isExerciseComplete && i == _stepIndex;
+              final gap = _steps.length > 10 ? 2.5 : 4.0;
               return Expanded(
                 child: Container(
                   height: 5,
-                  margin: EdgeInsets.only(right: i == _steps.length - 1 ? 0 : 4),
+                  margin: EdgeInsets.only(right: i == _steps.length - 1 ? 0 : gap),
                   decoration: BoxDecoration(
                     color: isDone
                         ? const Color(0xFF22C55E)

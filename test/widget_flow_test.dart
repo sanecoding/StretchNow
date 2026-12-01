@@ -55,19 +55,20 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 120));
 
-      // Tier switching on Home
-      expect(find.text('20s / side'), findsWidgets);
+      // Tier switching on Home (uses Spinal Twist / IT Band / Plank targets)
+      expect(find.text('5 / side'), findsWidgets);
       await tester.tap(find.text('Halfway'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('10s / side'), findsWidgets);
+      expect(find.text('3 / side'), findsWidgets);
 
       await tester.tap(find.text('Sweaty'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('30s / side'), findsWidgets);
+      expect(find.text('5 / side'), findsWidgets);
+      expect(find.textContaining('Balanced daily dose'), findsOneWidget);
 
       await tester.tap(find.text('Intense'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('45s / side'), findsWidgets);
+      expect(find.text('8 / side'), findsWidgets);
 
       // Navigate across Motions, Schedule, History, Settings
       await tester.tap(find.text('Motions'));
@@ -159,7 +160,7 @@ void main() {
             home: RoutinePlayerScreen(
               exercises: [bridge],
               initialIndex: 0,
-              tier: RoutineTier.halfway, // 5 reps
+              tier: RoutineTier.halfway, // 6 reps
               sessionTitle: 'Quick Bridge Test',
             ),
           ),
@@ -171,7 +172,7 @@ void main() {
 
       await tester.tap(find.text('Start Now'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('0/5'), findsOneWidget);
+      expect(find.text('0/6'), findsOneWidget);
 
       // Switch to manual tap mode and increment reps
       await tester.tap(find.text('Auto-Paced'));
@@ -180,7 +181,7 @@ void main() {
 
       await tester.tap(find.text('Rep Done'));
       await tester.pump(const Duration(milliseconds: 80));
-      expect(find.text('1/5'), findsOneWidget);
+      expect(find.text('1/6'), findsOneWidget);
 
       await tester.tap(find.text('Finish'));
       await tester.pump(const Duration(milliseconds: 100));
@@ -229,7 +230,7 @@ void main() {
         find.text('All 12 full-body routine moves · Halfway targets shown'),
         findsOneWidget,
       );
-      expect(find.text('5 reps'), findsWidgets);
+      expect(find.text('6 reps'), findsWidgets);
 
       await tester.tap(find.text('Sweaty'));
       await tester.pump(const Duration(milliseconds: 100));
@@ -237,7 +238,7 @@ void main() {
         find.text('All 12 full-body routine moves · Sweaty targets shown'),
         findsOneWidget,
       );
-      expect(find.text('20 reps'), findsWidgets);
+      expect(find.text('15 reps'), findsWidgets);
 
       await tester.tap(find.text('Intense'));
       await tester.pump(const Duration(milliseconds: 100));
@@ -245,7 +246,7 @@ void main() {
         find.text('All 12 full-body routine moves · Intense targets shown'),
         findsOneWidget,
       );
-      expect(find.text('30 reps'), findsWidgets);
+      expect(find.text('20 reps'), findsWidgets);
 
       // Scroll to Push-Ups and verify Standard shows first even when Intense is active
       final motionsScrollable = find.descendant(
@@ -330,21 +331,21 @@ void main() {
       expect(find.text('Exercise 1 of 2 · Floor Block'), findsOneWidget);
       expect(find.text('Left Side Twist'), findsOneWidget);
 
-      // First step finishes -> advances internally within Exercise 1 to Right Side
-      for (var i = 0; i < 105; i++) {
+      // First step finishes (3 reps * 3s = 9s) -> advances internally to Right Side
+      for (var i = 0; i < 95; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Exercise 1 of 2 · Floor Block'), findsOneWidget);
       expect(find.text('Right Side Twist'), findsOneWidget);
 
       // Final step finishes -> stays on Exercise 1 until user taps Next Exercise
-      for (var i = 0; i < 120; i++) {
+      for (var i = 0; i < 100; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Exercise 1 of 2 · Floor Block'), findsOneWidget);
       expect(find.text('Move Complete!'), findsOneWidget);
       expect(find.text('UP NEXT · #2'), findsOneWidget);
-      expect(find.text('Hamstring Bridge · 5 reps'), findsOneWidget);
+      expect(find.text('Hamstring Bridge · 6 reps'), findsOneWidget);
       expect(find.text('Next Exercise'), findsOneWidget);
       expect(homeVm.completedExerciseCount, 1);
 
@@ -362,7 +363,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Left Side Twist'), findsOneWidget);
 
-      for (var i = 0; i < 220; i++) {
+      for (var i = 0; i < 195; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Move Complete!'), findsOneWidget);
@@ -376,10 +377,10 @@ void main() {
       expect(find.text('Exercise 2 of 2 · Floor Block'), findsOneWidget);
       expect(find.text('Hamstring Bridge'), findsOneWidget);
 
-      // Complete all 5 manual reps -> stays on final move until user taps Finish
+      // Complete all 6 manual reps -> stays on final move until user taps Finish
       await tester.tap(find.text('Auto-Paced'));
       await tester.pump(const Duration(milliseconds: 80));
-      for (var rep = 0; rep < 5; rep++) {
+      for (var rep = 0; rep < 6; rep++) {
         await tester.tap(find.text('Rep Done'));
         await tester.pump(const Duration(milliseconds: 60));
       }

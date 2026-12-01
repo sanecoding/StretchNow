@@ -77,13 +77,13 @@ class AboutScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'StretchNow guides you through a clean 12-move full body stretch & strength routine with live animated demonstrations at four scalable levels: Halfway, Sweatless, Sweaty, and Intense.',
+                        'StretchNow guides you through a clean 12-move full body stretch & strength routine with live animated demonstrations at four progressive levels: Halfway, Sweatless, Sweaty, and Intense — each sized within safe, recommended limits.',
                         style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Flow smoothly from the floor block (#1–4) through plank and Child\'s Pose to Cobra (#5–6) to standing mobility and finishers (#7–12).',
+                        'Flow smoothly from the floor block (#1–4) through plank and Cobra to Child\'s Pose (#5–6) to standing mobility and finishers (#7–12).',
                         style: theme.textTheme.bodyMedium?.copyWith(height: 1.5),
                         textAlign: TextAlign.center,
                       ),
