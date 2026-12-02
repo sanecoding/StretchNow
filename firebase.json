@@ -1,0 +1,19 @@
+{
+  "hosting": {
+    "site": "stretchnow-privacy",
+    "public": "hosting/public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "rewrites": [
+      {
+        "source": "/privacy-policy",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
