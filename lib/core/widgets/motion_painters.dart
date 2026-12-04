@@ -867,65 +867,107 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
 }
 
 // -----------------------------------------------------------------------------
-// 9. BENDING CROSSOVER TOE TOUCH (Wide-stance bent-over windmill swing)
+// 8. BENDING CROSSOVER TOE TOUCH (Wide-stance bent-over windmill swing)
 // -----------------------------------------------------------------------------
 void _paintCrossoverToeTouch(_PaintContext ctx, double t) {
-  ctx.drawFloorShadow(cx: 0.50, y: 0.85, rx: 0.24, ry: 0.022);
+  ctx.drawFloorShadow(cx: 0.50, y: 0.855, rx: 0.25, ry: 0.022);
   final pt = ctx.pt;
 
-  // swing = +1 -> right hand crosses over to touch left foot while left arm swings up
-  // swing = -1 -> left hand crosses over to touch right foot while right arm swings up
-  final swing = math.cos(t * math.pi * 2);
-  final theta = swing * 2.15; // ±123 deg rotation around bent-forward torso
+  // swing = +1 -> right hand crosses over to touch left foot while left arm opens up
+  // swing = -1 -> left hand crosses over to touch right foot while right arm opens up
+  // Cubic linger smooths turnaround at each toe touch while crossing zero cleanly at t=0.25/0.75.
+  final raw = math.cos(t * math.pi * 2);
+  final swing = 1.35 * raw - 0.35 * raw * raw * raw;
+  final theta = swing * 2.15;
   final cosT = math.cos(theta);
   final sinT = math.sin(theta);
 
-  // Wide straddle legs (screen-left = left foot, screen-right = right foot)
-  final pelvis = pt(0.50, 0.50);
-  final footL = pt(0.28, 0.835);
-  final kneeL = pt(0.38, 0.67);
-  final footR = pt(0.72, 0.835);
-  final kneeR = pt(0.62, 0.67);
+  // Wide straddle stance with soft knees & subtle weight shift toward target foot
+  final shift = -swing * 0.018;
+  final footL = pt(0.26, 0.84);
+  final kneeL = pt(0.365 + shift * 0.5, 0.655 + 0.012 * math.max(0.0, swing));
+  final footR = pt(0.74, 0.84);
+  final kneeR = pt(0.635 + shift * 0.5, 0.655 + 0.012 * math.max(0.0, -swing));
+  final pelvis = pt(0.50 + shift, 0.44 + 0.014 * swing.abs());
 
   ctx.drawLimb(pelvis, kneeL, 11.8, ctx.primary);
   ctx.drawLimb(kneeL, footL, 9.8, ctx.primary);
   ctx.drawLimb(pelvis, kneeR, 11.8, ctx.primary);
   ctx.drawLimb(kneeR, footR, 9.8, ctx.primary);
 
-  // Bent-forward torso hinged at pelvis; shoulders rotate around torso axis
-  final shouldersCenter = pt(0.50 - swing * 0.015, 0.49 + 0.025 * swing.abs());
-  final spineCtrl = pt(0.50, 0.495);
-  final head = pt(0.50 - swing * 0.02, 0.55 + 0.02 * swing.abs());
+  // Distinct forward-hinged torso with moderate thoracic rotation (~48 deg)
+  final shouldersCenter = pt(0.50 + shift * 1.4, 0.51 + 0.03 * swing.abs());
+  final spineCtrl = pt(0.50 + shift * 1.1, 0.465 + 0.01 * swing.abs());
+  final head = pt(0.50 + shift * 1.6, 0.57 + 0.02 * swing.abs());
 
-  Offset rotArm(double vx, {double yScale = 0.86}) =>
-      shouldersCenter +
-      Offset(vx * cosT * ctx.side, vx * sinT * yScale * ctx.side);
+  final chestAngle = theta * 0.42;
+  final cosC = math.cos(chestAngle);
+  final sinC = math.sin(chestAngle);
+  final shoulderL = shouldersCenter +
+      Offset(-0.088 * cosC * ctx.side, -0.088 * sinC * 0.72 * ctx.side);
+  final shoulderR = shouldersCenter +
+      Offset(0.088 * cosC * ctx.side, 0.088 * sinC * 0.72 * ctx.side);
 
-  // Screen-left shoulder/arm (L) starts at -x; screen-right shoulder/arm (R) starts at +x.
-  // Rotating by +2.15 rad brings +x arm across front to footL (0.28, 0.81) and -x arm up (0.71, 0.18).
-  // Rotating by -2.15 rad brings -x arm across front to footR (0.72, 0.81) and +x arm up (0.29, 0.18).
-  final shoulderL = rotArm(-0.085, yScale: 0.72);
-  final shoulderR = rotArm(0.085, yScale: 0.72);
-  final handL = rotArm(-0.375, yScale: 0.98);
-  final handR = rotArm(0.375, yScale: 0.98);
+  // Articulated arm helper: adds natural perpendicular elbow curve, mid-sweep drape, and relaxed hand
+  final gravityDrop = (1.0 - swing.abs()) * 0.065;
+  ({Offset elbow, Offset wrist, Offset tip}) buildArm(
+    Offset shoulder,
+    double sideSign,
+  ) {
+    final wrist = pt(
+      0.50 + shift + sideSign * cosT * 0.345,
+      0.525 + sideSign * sinT * 0.34 + gravityDrop,
+    );
+    final mid = _lerp(shoulder, wrist, 0.5);
+    final span = wrist - shoulder;
+    final len = span.distance;
+    final d = len > 1e-6 ? span / len : Offset(sideSign, 0);
+    final isLower = wrist.dy > shoulder.dy;
+    final bendAmt = (isLower ? 0.042 : 0.034) * ctx.side;
+    // Outward/down-forward symmetric curve so elbows never look like straight rods
+    final elbow = mid + Offset(d.dy * sideSign, -d.dx * sideSign) * bendAmt;
 
-  // Back/upper swinging arm drawn behind torso, front crossing arm drawn in front
-  if (swing >= 0) {
-    ctx.drawLimb(shoulderL, handL, 7.6, ctx.far);
-    ctx.drawCurvedSpine(pelvis, spineCtrl, shouldersCenter, 16.5, ctx.primary);
-    ctx.drawLimb(shoulderR, shoulderL, 12.0, ctx.primary);
-    ctx.drawHead(head, radius: 11.5);
-    ctx.drawLimb(shoulderR, handR, 8.2, ctx.primary);
-  } else {
-    ctx.drawLimb(shoulderR, handR, 7.6, ctx.far);
-    ctx.drawCurvedSpine(pelvis, spineCtrl, shouldersCenter, 16.5, ctx.primary);
-    ctx.drawLimb(shoulderR, shoulderL, 12.0, ctx.primary);
-    ctx.drawHead(head, radius: 11.5);
-    ctx.drawLimb(shoulderL, handL, 8.2, ctx.primary);
+    final fore = wrist - elbow;
+    final foreLen = fore.distance;
+    final u = foreLen > 1e-6 ? fore / foreLen : Offset(sideSign, 0);
+    final handDir = isLower ? Offset(u.dx * 0.72, u.dy + 0.38) : u;
+    final tip = wrist + handDir * (0.025 * ctx.side);
+    return (elbow: elbow, wrist: wrist, tip: tip);
   }
 
-  ctx.drawJoint(handR, 4.0);
-  ctx.drawJoint(handL, 4.0);
+  final armL = buildArm(shoulderL, -1.0);
+  final armR = buildArm(shoulderR, 1.0);
+
+  void drawArticulatedArm(
+    Offset shoulder,
+    ({Offset elbow, Offset wrist, Offset tip}) arm,
+    Color color, {
+    required bool foreground,
+  }) {
+    ctx.drawLimb(shoulder, arm.elbow, foreground ? 8.4 : 7.6, color);
+    ctx.drawLimb(arm.elbow, arm.wrist, foreground ? 7.0 : 6.4, color);
+    ctx.drawLimb(arm.wrist, arm.tip, foreground ? 5.6 : 5.0, color);
+  }
+
+  // Back/opening arm behind torso, crossing/reaching arm clearly in front
+  final crossingRight = swing >= 0;
+  final backShoulder = crossingRight ? shoulderL : shoulderR;
+  final backArm = crossingRight ? armL : armR;
+  final frontShoulder = crossingRight ? shoulderR : shoulderL;
+  final frontArm = crossingRight ? armR : armL;
+
+  drawArticulatedArm(backShoulder, backArm, ctx.far, foreground: false);
+  ctx.drawCurvedSpine(pelvis, spineCtrl, shouldersCenter, 16.5, ctx.primary);
+  ctx.drawLimb(shoulderR, shoulderL, 12.0, ctx.primary);
+  ctx.drawHead(
+    head,
+    radius: 11.2,
+    yaw: -swing * 0.42,
+    tilt: swing * 0.14,
+    showDirectionDot: !ctx.compact,
+  );
+  drawArticulatedArm(frontShoulder, frontArm, ctx.primary, foreground: true);
+  ctx.drawJoint(frontArm.tip, 3.8);
 
   if (swing.abs() < 0.7) {
     final goingRight = math.sin(t * math.pi * 2) > 0;
