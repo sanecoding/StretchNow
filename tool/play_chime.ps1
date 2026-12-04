@@ -1,7 +1,7 @@
-﻿# Install chimes. Called from android/app/build.gradle.kts / build.gradle.
-#   -Mode play            after assemble (≈ Flutter "√ Built …apk")
+﻿# Install & build chimes. Called from android/app/build.gradle.kts.
+#   -Mode play            rings after assemble / bundle (debug, profile, release, appbundle)
 #   -Mode watchUninstall  stays alive after Gradle exits; rings when
-#                         the package disappears (Flutter "Uninstalling old version...")
+#                         the package disappears ("Uninstalling old version...")
 param(
     [ValidateSet('play', 'watchUninstall')]
     [string]$Mode = 'play',
@@ -29,12 +29,17 @@ function Play-Chime {
 }
 
 function Find-Adb {
-    $candidates = @(
-        (Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'),
-        (Join-Path $env:LOCALAPPDATA 'Android\sdk\platform-tools\adb.exe'),
-        (Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'),
-        (Join-Path $env:ANDROID_SDK_ROOT 'platform-tools\adb.exe')
-    )
+    $candidates = @()
+    if ($env:LOCALAPPDATA) {
+        $candidates += Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
+        $candidates += Join-Path $env:LOCALAPPDATA 'Android\sdk\platform-tools\adb.exe'
+    }
+    if ($env:ANDROID_HOME) {
+        $candidates += Join-Path $env:ANDROID_HOME 'platform-tools\adb.exe'
+    }
+    if ($env:ANDROID_SDK_ROOT) {
+        $candidates += Join-Path $env:ANDROID_SDK_ROOT 'platform-tools\adb.exe'
+    }
     foreach ($c in $candidates) {
         if ($c -and (Test-Path -LiteralPath $c)) {
             return $c

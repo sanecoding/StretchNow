@@ -92,9 +92,11 @@ fun startChime(vararg extraArgs: String) {
 
 tasks.matching {
     it.name in setOf(
+        "assemble",
         "assembleDebug",
         "assembleProfile",
         "assembleRelease",
+        "bundle",
         "bundleDebug",
         "bundleProfile",
         "bundleRelease",
