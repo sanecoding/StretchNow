@@ -728,11 +728,11 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
   void applyRoll(double angle, {double weight = 1.0}) {
     rollAngle = angle;
     showRollHalo = true;
-    tilt = math.sin(angle) * 0.50 * weight;
+    tilt = math.sin(angle) * 0.62 * weight;
     pitch = math.cos(angle) * 0.85 * weight;
     // Gentle coupled gaze along the circle rather than an abrupt 75 deg twist
     yaw = math.sin(angle) * 0.24 * weight;
-    rollShiftX = math.sin(angle) * 0.025 * weight;
+    rollShiftX = math.sin(angle) * 0.028 * weight;
     rollDropY = math.cos(angle) * 0.036 * weight;
   }
 
@@ -740,14 +740,15 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
       ? _easeHoldPingPong(phase)
       : _easeInOut((phase / 0.25).clamp(0.0, 1.0));
 
+  const maxLateralTilt = 0.88;
   if (cue == MotionCue.neckTurnRight) {
     yaw = singleCueCurve(t) * 0.95;
   } else if (cue == MotionCue.neckTurnLeft) {
     yaw = -singleCueCurve(t) * 0.95;
   } else if (cue == MotionCue.neckTiltRight) {
-    tilt = singleCueCurve(t) * 0.56;
+    tilt = singleCueCurve(t) * maxLateralTilt;
   } else if (cue == MotionCue.neckTiltLeft) {
-    tilt = -singleCueCurve(t) * 0.56;
+    tilt = -singleCueCurve(t) * maxLateralTilt;
   } else if (cue == MotionCue.neckRoll) {
     applyRoll(t * math.pi * 2);
   } else if (cue == MotionCue.neckRollReverse) {
@@ -760,9 +761,9 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
     } else if (t < 0.24) {
       yaw = -_easeHoldPingPong((t - 0.12) / 0.12) * 0.95;
     } else if (t < 0.36) {
-      tilt = _easeHoldPingPong((t - 0.24) / 0.12) * 0.56;
+      tilt = _easeHoldPingPong((t - 0.24) / 0.12) * maxLateralTilt;
     } else if (t < 0.48) {
-      tilt = -_easeHoldPingPong((t - 0.36) / 0.12) * 0.56;
+      tilt = -_easeHoldPingPong((t - 0.36) / 0.12) * maxLateralTilt;
     } else if (t < 0.74) {
       final rollT = (t - 0.48) / 0.26;
       // Smoothly tuck chin down into Front before rolling so there is no jump
@@ -835,27 +836,30 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
       ..strokeCap = StrokeCap.round,
   );
 
-  // Proportional curved cervical neck pivoting from sternum base
+  // Proportional curved cervical neck pivoting deeper laterally on ear-to-shoulder tilts
   final neckBase = pt(0.50, 0.585);
+  final arcX = showRollHalo ? 0.130 : 0.168;
+  final pivotY = showRollHalo ? 0.545 : 0.580;
+  final arcY = showRollHalo ? 0.142 : 0.177;
   final headCenter = pt(
-    0.50 + math.sin(tilt) * (showRollHalo ? 0.125 : 0.112) + rollShiftX,
-    0.545 - math.cos(tilt) * 0.142 + rollDropY,
+    0.50 + math.sin(tilt) * arcX + rollShiftX,
+    pivotY - math.cos(tilt) * arcY + rollDropY,
   );
   final neckTop = headCenter +
-      Offset(-math.sin(tilt) * 4.0 * ctx.s, 12.0 * ctx.s);
+      Offset(-math.sin(tilt) * 14.0 * ctx.s, math.cos(tilt) * 14.0 * ctx.s);
   final neckCtrl = pt(
-    0.50 + math.sin(tilt) * 0.036 + rollShiftX * 0.5,
-    0.525,
+    0.50 + math.sin(tilt) * (showRollHalo ? 0.040 : 0.058) + rollShiftX * 0.5,
+    0.525 + 0.015 * tilt.abs(),
   );
   ctx.drawCurvedSpine(neckBase, neckCtrl, neckTop, 19.5, ctx.primary);
 
   // Opposite-side cervical stretch highlight during turns & lateral tilts
-  if (!showRollHalo && (tilt.abs() > 0.22 || yaw.abs() > 0.35)) {
-    final stretchSign = tilt.abs() > 0.22 ? -tilt.sign : -yaw.sign;
+  if (!showRollHalo && (tilt.abs() > 0.20 || yaw.abs() > 0.35)) {
+    final stretchSign = tilt.abs() > 0.20 ? -tilt.sign : -yaw.sign;
     ctx.drawGlowBand(
-      pt(0.50 + stretchSign * 0.065, 0.625),
-      headCenter + Offset(stretchSign * 13.0 * ctx.s, 14.0 * ctx.s),
-      8.0,
+      pt(0.50 + stretchSign * 0.068, 0.625),
+      neckTop + Offset(stretchSign * 11.0 * ctx.s, 0),
+      8.5,
     );
   }
 
@@ -1025,11 +1029,11 @@ void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
     );
   } else if (tilt.abs() > 0.14) {
     ctx.drawCurvedArrow(
-      pt(0.50, 0.42),
-      0.18,
-      0.18,
+      pt(0.50, 0.43),
+      0.21,
+      0.195,
       tilt > 0 ? -math.pi * 0.55 : -math.pi * 0.45,
-      tilt > 0 ? 0.95 : -0.95,
+      tilt > 0 ? 1.05 : -1.05,
     );
   }
 }
