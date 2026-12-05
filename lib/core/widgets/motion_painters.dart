@@ -711,157 +711,325 @@ void _paintCobraToChildsPose(_PaintContext ctx, double t) {
 }
 
 // -----------------------------------------------------------------------------
-// 7. NECK ROTATIONS (Front upper-body bust view)
+// 7. NECK ROTATIONS (Sculpted front upper-body bust with 3D head kinematics)
 // -----------------------------------------------------------------------------
 void _paintNeckRotations(_PaintContext ctx, double t, MotionCue cue) {
   final pt = ctx.pt;
 
   double yaw = 0.0; // -1 left, +1 right
   double tilt = 0.0; // -1 tilt left, +1 tilt right
-  double pitch = 0.0; // +1 chin down (front), -1 chin up (back)
-  double pitchY = 0.0; // vertical nod offset for roll
+  double pitch = 0.0; // +1 chin tucked down (front), -1 chin lifted (back)
+  double rollShiftX = 0.0;
+  double rollDropY = 0.0;
   double rollAngle = 0.0;
   bool showRollHalo = false;
   bool isReverseRoll = false;
 
+  void applyRoll(double angle, {double weight = 1.0}) {
+    rollAngle = angle;
+    showRollHalo = true;
+    tilt = math.sin(angle) * 0.50 * weight;
+    pitch = math.cos(angle) * 0.85 * weight;
+    // Gentle coupled gaze along the circle rather than an abrupt 75 deg twist
+    yaw = math.sin(angle) * 0.24 * weight;
+    rollShiftX = math.sin(angle) * 0.025 * weight;
+    rollDropY = math.cos(angle) * 0.036 * weight;
+  }
+
+  double singleCueCurve(double phase) => ctx.isPreview
+      ? _easeHoldPingPong(phase)
+      : _easeInOut((phase / 0.25).clamp(0.0, 1.0));
+
   if (cue == MotionCue.neckTurnRight) {
-    yaw = ctx.isPreview ? _easePingPong(t) * 0.95 : _easeInOut((t / 0.25).clamp(0.0, 1.0)) * 0.95;
+    yaw = singleCueCurve(t) * 0.95;
   } else if (cue == MotionCue.neckTurnLeft) {
-    yaw = -(ctx.isPreview ? _easePingPong(t) * 0.95 : _easeInOut((t / 0.25).clamp(0.0, 1.0)) * 0.95);
+    yaw = -singleCueCurve(t) * 0.95;
   } else if (cue == MotionCue.neckTiltRight) {
-    tilt = ctx.isPreview ? _easePingPong(t) * 0.78 : _easeInOut((t / 0.25).clamp(0.0, 1.0)) * 0.78;
+    tilt = singleCueCurve(t) * 0.56;
   } else if (cue == MotionCue.neckTiltLeft) {
-    tilt = -(ctx.isPreview ? _easePingPong(t) * 0.78 : _easeInOut((t / 0.25).clamp(0.0, 1.0)) * 0.78);
+    tilt = -singleCueCurve(t) * 0.56;
   } else if (cue == MotionCue.neckRoll) {
-    final angle = t * math.pi * 2;
-    rollAngle = angle;
-    yaw = math.sin(angle) * 0.75;
-    pitch = math.cos(angle);
-    pitchY = pitch * 0.085; // +front -> 0 right -> -back -> 0 left
-    tilt = math.sin(angle) * 0.68;
-    showRollHalo = true;
+    applyRoll(t * math.pi * 2);
   } else if (cue == MotionCue.neckRollReverse) {
-    final angle = -t * math.pi * 2;
-    rollAngle = angle;
-    yaw = math.sin(angle) * 0.75;
-    pitch = math.cos(angle);
-    pitchY = pitch * 0.085; // +front -> 0 left -> -back -> 0 right
-    tilt = math.sin(angle) * 0.68;
-    showRollHalo = true;
     isReverseRoll = true;
+    applyRoll(-t * math.pi * 2);
   } else {
-    // Full 6-stage preview loop (gives CW + reverse Slow Roll 52% of loop)
+    // Seamless 6-stage preview loop matching ExerciseMotionPlayer phase badges
     if (t < 0.12) {
-      yaw = _easePingPong(t / 0.12) * 0.95;
+      yaw = _easeHoldPingPong(t / 0.12) * 0.95;
     } else if (t < 0.24) {
-      yaw = -_easePingPong((t - 0.12) / 0.12) * 0.95;
+      yaw = -_easeHoldPingPong((t - 0.12) / 0.12) * 0.95;
     } else if (t < 0.36) {
-      tilt = _easePingPong((t - 0.24) / 0.12) * 0.78;
+      tilt = _easeHoldPingPong((t - 0.24) / 0.12) * 0.56;
     } else if (t < 0.48) {
-      tilt = -_easePingPong((t - 0.36) / 0.12) * 0.78;
+      tilt = -_easeHoldPingPong((t - 0.36) / 0.12) * 0.56;
     } else if (t < 0.74) {
       final rollT = (t - 0.48) / 0.26;
-      final angle = rollT * math.pi * 2;
-      rollAngle = angle;
-      yaw = math.sin(angle) * 0.75;
-      pitch = math.cos(angle);
-      pitchY = pitch * 0.085;
-      tilt = math.sin(angle) * 0.68;
-      showRollHalo = true;
+      // Smoothly tuck chin down into Front before rolling so there is no jump
+      final entryWeight = rollT < 0.14 ? _easeInOut(rollT / 0.14) : 1.0;
+      final angle = rollT < 0.14
+          ? 0.0
+          : _easeInOut((rollT - 0.14) / 0.86) * math.pi * 2;
+      applyRoll(angle, weight: entryWeight);
     } else {
-      final rollT = (t - 0.74) / 0.26;
-      final angle = -rollT * math.pi * 2;
-      rollAngle = angle;
-      yaw = math.sin(angle) * 0.75;
-      pitch = math.cos(angle);
-      pitchY = pitch * 0.085;
-      tilt = math.sin(angle) * 0.68;
-      showRollHalo = true;
       isReverseRoll = true;
+      final rollT = (t - 0.74) / 0.26;
+      // Smoothly lift chin back to neutral upright at loop end
+      final exitWeight = rollT > 0.86 ? 1.0 - _easeInOut((rollT - 0.86) / 0.14) : 1.0;
+      final angle = rollT > 0.86
+          ? -math.pi * 2
+          : -_easeInOut(rollT / 0.86) * math.pi * 2;
+      applyRoll(angle, weight: exitWeight);
     }
   }
 
-  // Draw relaxed upper chest & shoulders
-  final shoulderL = pt(0.28, 0.66);
-  final shoulderR = pt(0.72, 0.66);
-  final torsoBot = pt(0.50, 0.90);
-  final neckBase = pt(0.50, 0.61);
+  // Smooth anatomical upper bust & relaxed trapezius/shoulders silhouette
+  final bustPath = Path()
+    ..moveTo(pt(0.24, 0.91).dx, pt(0.24, 0.91).dy)
+    ..quadraticBezierTo(
+      pt(0.245, 0.71).dx,
+      pt(0.245, 0.71).dy,
+      pt(0.355, 0.655).dx,
+      pt(0.355, 0.655).dy,
+    )
+    ..quadraticBezierTo(
+      pt(0.435, 0.62).dx,
+      pt(0.435, 0.62).dy,
+      pt(0.452, 0.575).dx,
+      pt(0.452, 0.575).dy,
+    )
+    ..lineTo(pt(0.548, 0.575).dx, pt(0.548, 0.575).dy)
+    ..quadraticBezierTo(
+      pt(0.565, 0.62).dx,
+      pt(0.565, 0.62).dy,
+      pt(0.645, 0.655).dx,
+      pt(0.645, 0.655).dy,
+    )
+    ..quadraticBezierTo(
+      pt(0.755, 0.71).dx,
+      pt(0.755, 0.71).dy,
+      pt(0.76, 0.91).dx,
+      pt(0.76, 0.91).dy,
+    )
+    ..close();
+  ctx.canvas.drawPath(bustPath, Paint()..color = ctx.primary);
 
-  ctx.drawLimb(pt(0.38, 0.90), shoulderL, 14.0, ctx.primary);
-  ctx.drawLimb(pt(0.62, 0.90), shoulderR, 14.0, ctx.primary);
-  ctx.drawLimb(shoulderL, shoulderR, 20.0, ctx.primary);
-  ctx.drawLimb(neckBase, torsoBot, 34.0, ctx.primary);
-
-  // Head pivot off neck base (deeper lateral tilt + wider orbital sweep on roll)
-  final headOffset = Offset(
-    math.sin(tilt) * (showRollHalo ? 0.135 : 0.105),
-    -math.cos(tilt) * 0.175 + pitchY,
+  // Subtle clavicle accent line on chest
+  final detailColor = ctx.isDark
+      ? const Color(0xFF14131A)
+      : Colors.white.withValues(alpha: 0.92);
+  ctx.canvas.drawLine(
+    pt(0.475, 0.65),
+    pt(0.35, 0.678),
+    Paint()
+      ..color = detailColor.withValues(alpha: 0.24)
+      ..strokeWidth = 2.0 * ctx.s
+      ..strokeCap = StrokeCap.round,
   );
-  final headCenter = pt(0.50 + headOffset.dx, 0.54 + headOffset.dy);
-
-  ctx.drawLimb(neckBase, headCenter, 13.5, ctx.primary);
-
-  // Ear cues (drawn behind/beside head)
-  final earR = 4.2 * ctx.s;
-  final headRadiusPx = 25.0 * ctx.s;
-  final leftEarOffset = Offset(-math.cos(tilt) * headRadiusPx, -math.sin(tilt) * headRadiusPx);
-  final rightEarOffset = Offset(math.cos(tilt) * headRadiusPx, math.sin(tilt) * headRadiusPx);
-  ctx.canvas.drawCircle(
-    headCenter + leftEarOffset * (1.0 - math.max(0.0, -yaw) * 0.4),
-    earR,
-    Paint()..color = ctx.far,
-  );
-  ctx.canvas.drawCircle(
-    headCenter + rightEarOffset * (1.0 - math.max(0.0, yaw) * 0.4),
-    earR,
-    Paint()..color = ctx.far,
+  ctx.canvas.drawLine(
+    pt(0.525, 0.65),
+    pt(0.65, 0.678),
+    Paint()
+      ..color = detailColor.withValues(alpha: 0.24)
+      ..strokeWidth = 2.0 * ctx.s
+      ..strokeCap = StrokeCap.round,
   );
 
-  ctx.drawHead(
-    headCenter,
-    radius: 25.0,
-    yaw: yaw,
-    tilt: tilt,
-    pitch: pitch,
-    showDirectionDot: true,
+  // Proportional curved cervical neck pivoting from sternum base
+  final neckBase = pt(0.50, 0.585);
+  final headCenter = pt(
+    0.50 + math.sin(tilt) * (showRollHalo ? 0.125 : 0.112) + rollShiftX,
+    0.545 - math.cos(tilt) * 0.142 + rollDropY,
   );
+  final neckTop = headCenter +
+      Offset(-math.sin(tilt) * 4.0 * ctx.s, 12.0 * ctx.s);
+  final neckCtrl = pt(
+    0.50 + math.sin(tilt) * 0.036 + rollShiftX * 0.5,
+    0.525,
+  );
+  ctx.drawCurvedSpine(neckBase, neckCtrl, neckTop, 19.5, ctx.primary);
 
+  // Opposite-side cervical stretch highlight during turns & lateral tilts
+  if (!showRollHalo && (tilt.abs() > 0.22 || yaw.abs() > 0.35)) {
+    final stretchSign = tilt.abs() > 0.22 ? -tilt.sign : -yaw.sign;
+    ctx.drawGlowBand(
+      pt(0.50 + stretchSign * 0.065, 0.625),
+      headCenter + Offset(stretchSign * 13.0 * ctx.s, 14.0 * ctx.s),
+      8.0,
+    );
+  }
+
+  // Sculpted 3D head with tapered jawline, perspective ears, and foreshortened features
+  final rx = 21.5 * ctx.s;
+  final crownY = -24.5 * ctx.s;
+  final chinY = (26.5 + pitch * 3.0) * ctx.s;
+  final thetaNose = yaw * 1.05;
+  final sinYaw = math.sin(thetaNose);
+  final cosYaw = math.cos(thetaNose);
+  final jawShiftX = sinYaw * 3.2 * ctx.s;
+
+  ctx.canvas.save();
+  ctx.canvas.translate(headCenter.dx, headCenter.dy);
+  ctx.canvas.rotate(tilt);
+
+  // Perspective ears: edge ears sit behind the skull, while turned-forward ears overlay the cheek
+  final earY = (2.0 - pitch * 3.5) * ctx.s;
+  final earRx = 3.8 * ctx.s;
+  final earRy = 6.2 * ctx.s;
+  final cheekEarColor = Color.lerp(ctx.primary, detailColor, 0.34)!;
+  void drawEar(double sideSign, {required bool foregroundPass}) {
+    // sideSign: -1 viewer-left, +1 viewer-right
+    final earAngle = thetaNose + sideSign * (math.pi / 2);
+    final depthCos = math.cos(earAngle); // >0 facing camera
+    if (depthCos < -0.35) return;
+    final isForeground = depthCos > 0.15;
+    if (isForeground != foregroundPass) return;
+    final earX = rx * math.sin(earAngle) * (isForeground ? 0.96 : 1.02);
+    final widthScale = 0.45 + 0.55 * depthCos.clamp(0.0, 1.0);
+    ctx.canvas.drawOval(
+      Rect.fromCenter(
+        center: Offset(earX, earY),
+        width: earRx * 2 * widthScale,
+        height: earRy * 2,
+      ),
+      Paint()..color = isForeground ? cheekEarColor : ctx.far,
+    );
+  }
+
+  drawEar(-1.0, foregroundPass: false);
+  drawEar(1.0, foregroundPass: false);
+
+  // Cranial dome smoothly tapering into chin/jawline
+  final headPath = Path()
+    ..moveTo(0, crownY)
+    ..cubicTo(
+      rx * 0.98,
+      crownY,
+      rx * 1.04,
+      -4.0 * ctx.s,
+      rx * 0.84 + jawShiftX * 0.4,
+      11.5 * ctx.s,
+    )
+    ..cubicTo(
+      rx * 0.62 + jawShiftX * 0.85,
+      chinY * 0.88,
+      rx * 0.30 + jawShiftX,
+      chinY,
+      jawShiftX,
+      chinY,
+    )
+    ..cubicTo(
+      -rx * 0.30 + jawShiftX,
+      chinY,
+      -rx * 0.62 + jawShiftX * 0.85,
+      chinY * 0.88,
+      -rx * 0.84 + jawShiftX * 0.4,
+      11.5 * ctx.s,
+    )
+    ..cubicTo(
+      -rx * 1.04,
+      -4.0 * ctx.s,
+      -rx * 0.98,
+      crownY,
+      0,
+      crownY,
+    )
+    ..close();
+  ctx.canvas.drawPath(headPath, Paint()..color = ctx.primary);
+  drawEar(-1.0, foregroundPass: true);
+  drawEar(1.0, foregroundPass: true);
+
+  // Facial features projected onto spherical front with natural pitch/yaw foreshortening
+  final visibility =
+      (1.0 - math.max(0.0, -pitch - 0.32) * 0.82).clamp(0.24, 1.0);
+  final featPaint = Paint()..color = detailColor.withValues(alpha: visibility);
+  final pitchOffset = pitch * 9.5 * ctx.s;
+
+  // Nose bridge & tip
+  final noseX = sinYaw * rx * 0.86;
+  final noseTopY = -3.0 * ctx.s + pitchOffset;
+  final noseTipY = 4.5 * ctx.s + pitchOffset;
+  ctx.canvas.drawLine(
+    Offset(noseX * 0.92, noseTopY),
+    Offset(noseX, noseTipY),
+    Paint()
+      ..color = detailColor.withValues(alpha: visibility * 0.85)
+      ..strokeWidth = 2.1 * ctx.s
+      ..strokeCap = StrokeCap.round,
+  );
+  ctx.canvas.drawCircle(Offset(noseX, noseTipY), 1.9 * ctx.s, featPaint);
+
+  // Spherical eyes (far eye narrows and tucks naturally near full profile)
+  const eyeSpreadAngle = 0.34;
+  for (final eyeSign in [-1.0, 1.0]) {
+    final eyeAngle = thetaNose + eyeSign * eyeSpreadAngle;
+    final facing = math.cos(eyeAngle);
+    if (facing <= 0.14) continue;
+    final ex = math.sin(eyeAngle) * rx * 0.86;
+    final ey = -4.8 * ctx.s + pitchOffset;
+    final ew = (2.2 * facing + 1.0) * ctx.s;
+    final eh = 2.8 * ctx.s;
+    ctx.canvas.drawOval(
+      Rect.fromCenter(center: Offset(ex, ey), width: ew, height: eh),
+      Paint()
+        ..color = detailColor.withValues(
+          alpha: visibility * (facing * 1.15).clamp(0.0, 1.0),
+        ),
+    );
+  }
+
+  // Subtle mouth hint below nose that hides gently at steep back extension
+  if (cosYaw > 0.20) {
+    final mouthX = sinYaw * rx * 0.72;
+    final mouthY = 12.2 * ctx.s + pitchOffset * 0.88;
+    final mouthW = 4.8 * cosYaw * ctx.s;
+    ctx.canvas.drawLine(
+      Offset(mouthX - mouthW, mouthY),
+      Offset(mouthX + mouthW, mouthY),
+      Paint()
+        ..color = detailColor.withValues(alpha: visibility * 0.45)
+        ..strokeWidth = 1.6 * ctx.s
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  ctx.canvas.restore();
+
+  // Motion guide arcs (kept well clear of facial features)
   if (showRollHalo) {
-    // Forward: front -> right -> back -> left (-sweep from ~6 o'clock)
-    // Reverse: front -> left -> back -> right (+sweep from ~6 o'clock)
     ctx.drawCurvedArrow(
-      pt(0.50, 0.365),
-      0.21,
-      0.16,
+      pt(0.50, 0.405),
+      0.195,
+      0.145,
       isReverseRoll ? math.pi * 0.45 : math.pi * 0.55,
       isReverseRoll ? math.pi * 1.65 : -math.pi * 1.65,
     );
     if (!ctx.compact) {
       final beadPos = pt(
-        0.50 + math.sin(rollAngle) * 0.21,
-        0.365 + math.cos(rollAngle) * 0.16,
+        0.50 + math.sin(rollAngle) * 0.195,
+        0.405 + math.cos(rollAngle) * 0.145,
       );
       ctx.canvas.drawCircle(
         beadPos,
-        4.5 * ctx.s,
+        4.2 * ctx.s,
         Paint()..color = ctx.accent,
       );
     }
-  } else if (yaw.abs() > 0.2) {
+  } else if (yaw.abs() > 0.22) {
     ctx.drawCurvedArrow(
-      headCenter,
+      pt(0.50, 0.215),
       0.16,
-      0.06,
-      yaw > 0 ? math.pi * 0.72 : math.pi * 0.28,
-      yaw > 0 ? -0.9 : 0.9,
+      0.048,
+      yaw > 0 ? math.pi * 0.82 : math.pi * 0.18,
+      yaw > 0 ? -0.95 : 0.95,
     );
-  } else if (tilt.abs() > 0.12) {
+  } else if (tilt.abs() > 0.14) {
     ctx.drawCurvedArrow(
-      pt(0.50, 0.37),
-      0.17,
-      0.17,
+      pt(0.50, 0.42),
+      0.18,
+      0.18,
       tilt > 0 ? -math.pi * 0.55 : -math.pi * 0.45,
-      tilt > 0 ? 1.15 : -1.15,
+      tilt > 0 ? 0.95 : -0.95,
     );
   }
 }
@@ -908,30 +1076,37 @@ void _paintCrossoverToeTouch(_PaintContext ctx, double t) {
   final shoulderR = shouldersCenter +
       Offset(0.088 * cosC * ctx.side, 0.088 * sinC * 0.72 * ctx.side);
 
-  // Articulated arm helper: adds natural perpendicular elbow curve, mid-sweep drape, and relaxed hand
-  final gravityDrop = (1.0 - swing.abs()) * 0.065;
+  // Articulated arm helper: softly relaxed mid-sweep, stretching straight as the reach approaches the toes
+  final approach = swing.abs().clamp(0.0, 1.0);
+  final bendFactor = math.pow(1.0 - approach, 1.35).toDouble();
+  final gravityDrop = (1.0 - approach) * 0.055;
   ({Offset elbow, Offset wrist, Offset tip}) buildArm(
     Offset shoulder,
     double sideSign,
   ) {
     final wrist = pt(
-      0.50 + shift + sideSign * cosT * 0.345,
-      0.525 + sideSign * sinT * 0.34 + gravityDrop,
+      0.50 + shift + sideSign * cosT * 0.355,
+      0.525 + sideSign * sinT * 0.345 + gravityDrop,
     );
     final mid = _lerp(shoulder, wrist, 0.5);
     final span = wrist - shoulder;
     final len = span.distance;
     final d = len > 1e-6 ? span / len : Offset(sideSign, 0);
     final isLower = wrist.dy > shoulder.dy;
-    final bendAmt = (isLower ? 0.042 : 0.034) * ctx.side;
-    // Outward/down-forward symmetric curve so elbows never look like straight rods
+    final bendAmt = (isLower ? 0.032 : 0.026) * bendFactor * ctx.side;
+    // Soft mid-swing elbow curve that lengthens smoothly into a straight reach at each toe touch
     final elbow = mid + Offset(d.dy * sideSign, -d.dx * sideSign) * bendAmt;
 
     final fore = wrist - elbow;
     final foreLen = fore.distance;
     final u = foreLen > 1e-6 ? fore / foreLen : Offset(sideSign, 0);
-    final handDir = isLower ? Offset(u.dx * 0.72, u.dy + 0.38) : u;
-    final tip = wrist + handDir * (0.025 * ctx.side);
+    final relaxedRaw = isLower ? Offset(u.dx * 0.72, u.dy + 0.34) : u;
+    final relaxedLen = relaxedRaw.distance;
+    final relaxedUnit = relaxedLen > 1e-6 ? relaxedRaw / relaxedLen : u;
+    final blendedDir = _lerp(relaxedUnit, u, approach);
+    final blendedLen = blendedDir.distance;
+    final handDir = blendedLen > 1e-6 ? blendedDir / blendedLen : u;
+    final tip = wrist + handDir * (0.032 * ctx.side);
     return (elbow: elbow, wrist: wrist, tip: tip);
   }
 
@@ -1066,75 +1241,158 @@ void _paintStandingReverseFly(_PaintContext ctx, double t) {
 // 10. LEFT & RIGHT IT BAND STRETCH (Front standing lateral C-curve)
 // -----------------------------------------------------------------------------
 void _paintItBandStretch(_PaintContext ctx, double t, MotionCue cue) {
-  ctx.drawFloorShadow(cx: 0.50, y: 0.84, rx: 0.16, ry: 0.022);
   final pt = ctx.pt;
 
-  late final double dir; // +1 = stretch outer right side of figure (lean left), -1 = stretch outer left side (lean right)
+  // dir = +1 -> stretch outer +X side (anatomical left when facing viewer, lean toward -X)
+  // dir = -1 -> stretch outer -X side (anatomical right when facing viewer, lean toward +X)
+  late final double dir;
+  late final double cross;
   late final double lean;
 
-  if (cue == MotionCue.itBandLeft) {
-    dir = 1.0;
-    lean = _easePingPong(t);
-  } else if (cue == MotionCue.itBandRight) {
-    dir = -1.0;
-    lean = _easePingPong(t);
+  if (cue == MotionCue.itBandLeft || cue == MotionCue.itBandRight) {
+    dir = cue == MotionCue.itBandLeft ? 1.0 : -1.0;
+    cross = 1.0;
+    lean = _easeHoldPingPong(t);
   } else {
-    dir = t < 0.5 ? 1.0 : -1.0;
-    lean = _easePingPong(t < 0.5 ? t * 2.0 : (t - 0.5) * 2.0);
+    final isFirst = t < 0.5;
+    dir = isFirst ? 1.0 : -1.0;
+    final u = isFirst ? t * 2.0 : (t - 0.5) * 2.0;
+    if (u < 0.20) {
+      cross = _easeInOut(u / 0.20);
+    } else if (u <= 0.80) {
+      cross = 1.0;
+    } else {
+      cross = 1.0 - _easeInOut((u - 0.80) / 0.20);
+    }
+    lean = (u < 0.14 || u > 0.86) ? 0.0 : _easeHoldPingPong((u - 0.14) / 0.72);
   }
 
-  // Front standing leg planted; back leg crosses behind toward the lean side
-  final frontFoot = pt(0.50 + dir * 0.015, 0.835);
-  final frontKnee = pt(0.50 + dir * 0.01, 0.66);
+  ctx.drawFloorShadow(cx: 0.50 + dir * 0.018 * lean, y: 0.848, rx: 0.16, ry: 0.022);
 
-  final backFoot = pt(0.50 - dir * 0.09, 0.82);
-  final backKnee = pt(0.50 - dir * 0.025, 0.665);
+  // Pelvis pushes laterally toward stretched hip (+dir) with realistic pelvic tilt
+  final pelvisX = 0.50 + dir * 0.058 * lean;
+  final pelvisY = 0.515 + 0.010 * lean;
+  final pelvisCenter = pt(pelvisX, pelvisY);
+  final hipFront = pt(pelvisX - dir * 0.042, pelvisY + 0.018 * lean);
+  final hipBack = pt(pelvisX + dir * 0.042, pelvisY);
 
-  // Pelvis pushes out toward the stretched outer hip (+dir), torso leans opposite (-dir)
-  final pelvis = pt(0.50 + dir * 0.06 * lean, 0.50);
-  final spineCtrl = pt(0.50 + dir * 0.04 * lean, 0.40);
-  final shoulders = pt(0.50 - dir * 0.10 * lean, 0.30 + 0.025 * lean);
-  final head = pt(0.50 - dir * 0.135 * lean, 0.20 + 0.035 * lean);
+  // Front standing leg anchored flat; back leg steps behind and across to the lean side
+  final frontAnkle = _lerp(
+    pt(0.50 - dir * 0.045, 0.835),
+    pt(0.50 - dir * 0.015, 0.838),
+    cross,
+  );
+  final frontKnee = _lerp(
+    pt(0.50 - dir * 0.045, 0.675),
+    pt(0.50 - dir * (0.018 - 0.010 * lean), 0.680 + 0.004 * lean),
+    cross,
+  );
+  final frontToe = frontAnkle + Offset(-dir * 0.028 * ctx.side, 0.010 * ctx.side);
 
-  // Back crossed leg (stretched IT band along outer +dir hip)
-  ctx.drawLimb(pelvis, backKnee, 11.5, ctx.far);
-  ctx.drawLimb(backKnee, backFoot, 9.5, ctx.far);
-  if (lean > 0.35) {
+  final backAnkle = _lerp(
+    pt(0.50 + dir * 0.045, 0.835),
+    pt(0.50 - dir * 0.095, 0.815),
+    cross,
+  );
+  final backKnee = _lerp(
+    pt(0.50 + dir * 0.045, 0.675),
+    pt(0.50 - dir * 0.030, 0.670 + 0.006 * lean),
+    cross,
+  );
+  final backToe = _lerp(
+    backAnkle + Offset(dir * 0.028 * ctx.side, 0.010 * ctx.side),
+    backAnkle + Offset(-dir * 0.020 * ctx.side, 0.018 * ctx.side),
+    cross,
+  );
+
+  // Lateral C-curve torso, tilted shoulder axis, and aligned head
+  final spineCtrl = pt(0.50 + dir * 0.048 * lean, 0.415 + 0.010 * lean);
+  final shoulders = pt(0.50 - dir * 0.095 * lean, 0.325 + 0.028 * lean);
+  final head = pt(0.50 - dir * 0.135 * lean, 0.225 + 0.036 * lean);
+
+  final tiltAngle = 0.40 * lean;
+  final shoulderDelta =
+      Offset(dir * math.cos(tiltAngle), -math.sin(tiltAngle)) * (0.054 * ctx.side);
+  final reachShoulder = shoulders + shoulderDelta;
+  final restShoulder = shoulders - shoulderDelta;
+
+  // Back crossed leg (drawn behind standing leg) + outer IT band highlight
+  ctx.drawLimb(hipBack, backKnee, 11.4, ctx.far);
+  ctx.drawLimb(backKnee, backAnkle, 9.4, ctx.far);
+  ctx.drawLimb(backAnkle, backToe, 7.6, ctx.far);
+  if (lean > 0.30) {
     ctx.drawGlowBand(
-      pelvis + Offset(dir * 5 * ctx.s, 0),
-      backKnee + Offset(dir * 3 * ctx.s, 0),
+      hipBack + Offset(dir * 5.0 * ctx.s, 0),
+      backKnee + Offset(dir * 4.0 * ctx.s, 0),
       9.0,
     );
   }
 
-  // Front leg
-  ctx.drawLimb(pelvis, frontKnee, 12.0, ctx.primary);
-  ctx.drawLimb(frontKnee, frontFoot, 9.8, ctx.primary);
+  // Front weight-bearing leg + pelvis bar
+  ctx.drawLimb(hipFront, frontKnee, 12.0, ctx.primary);
+  ctx.drawLimb(frontKnee, frontAnkle, 9.8, ctx.primary);
+  ctx.drawLimb(frontAnkle, frontToe, 8.0, ctx.primary);
+  ctx.drawLimb(hipFront, hipBack, 13.5, ctx.primary);
 
-  // Curved torso
-  ctx.drawCurvedSpine(pelvis, spineCtrl, shoulders, 16.5, ctx.primary);
+  // Curved torso + shoulder line
+  ctx.drawCurvedSpine(pelvisCenter, spineCtrl, shoulders, 16.5, ctx.primary);
+  ctx.drawLimb(restShoulder, reachShoulder, 12.0, ctx.primary);
 
-  // Raised overhead arm (+dir side) arching over head toward -dir side
-  final reachShoulder = shoulders + Offset(dir * 10 * ctx.s, 0);
-  final reachElbow = pt(
-    0.50 + dir * (0.04 - 0.09 * lean),
-    0.20 - 0.04 * lean,
+  // Overhead reaching arm (+dir side): sweeps via side into an arch cleanly above the head
+  final upperReachAngle =
+      math.pi * 0.44 - cross * math.pi * 0.78 - lean * math.pi * 0.18;
+  final foreReachAngle =
+      math.pi * 0.48 - cross * math.pi * 1.22 - lean * math.pi * 0.14;
+  final reachElbow = reachShoulder +
+      Offset(dir * math.cos(upperReachAngle), math.sin(upperReachAngle)) *
+          (0.112 * ctx.side);
+  final reachWrist = reachElbow +
+      Offset(dir * math.cos(foreReachAngle), math.sin(foreReachAngle)) *
+          (0.102 * ctx.side);
+  final reachHandDir = Offset(
+    dir * math.cos(foreReachAngle),
+    math.sin(foreReachAngle),
   );
-  final reachHand = pt(
-    0.50 - dir * (0.18 * lean - 0.07 * (1 - lean)),
-    0.16 + 0.03 * lean,
+  final reachTip = reachWrist + reachHandDir * (0.024 * ctx.side);
+
+  // Resting arm (-dir side): bent elbow sliding hand down outer hip/thigh
+  final restElbow = _lerp(
+    restShoulder + Offset(-dir * 0.032 * ctx.side, 0.098 * ctx.side),
+    pt(0.50 - dir * (0.140 + 0.006 * lean), 0.425 + 0.055 * lean),
+    cross,
+  );
+  final restWrist = _lerp(
+    restShoulder + Offset(-dir * 0.036 * ctx.side, 0.195 * ctx.side),
+    pt(0.50 - dir * (0.042 + 0.018 * lean), 0.525 + 0.060 * lean),
+    cross,
   );
 
-  // Resting arm sliding down hip on the lean side
-  final restShoulder = shoulders + Offset(-dir * 10 * ctx.s, 0);
-  final restHand = pt(0.50 - dir * (0.10 + 0.04 * lean), 0.50 + 0.03 * lean);
+  ctx.drawLimb(reachShoulder, reachElbow, 8.2, ctx.primary);
+  ctx.drawLimb(reachElbow, reachWrist, 7.2, ctx.primary);
+  ctx.drawLimb(reachWrist, reachTip, 5.8, ctx.primary);
+  ctx.drawJoint(reachTip, 3.6);
 
-  ctx.drawLimb(reachShoulder, reachElbow, 8.0, ctx.primary);
-  ctx.drawLimb(reachElbow, reachHand, 7.2, ctx.primary);
-  ctx.drawLimb(restShoulder, restHand, 7.8, ctx.primary);
+  ctx.drawLimb(restShoulder, restElbow, 8.0, ctx.primary);
+  ctx.drawLimb(restElbow, restWrist, 7.0, ctx.primary);
 
+  // Neck & tilted head
   ctx.drawLimb(shoulders, head, 8.0, ctx.primary);
-  ctx.drawHead(head, radius: 12.0);
+  ctx.drawHead(
+    head,
+    radius: 11.8,
+    tilt: -dir * 0.36 * lean,
+    showDirectionDot: !ctx.compact,
+  );
+
+  if (lean > 0.20) {
+    ctx.drawCurvedArrow(
+      pt(0.50 - dir * 0.04, 0.26),
+      0.17,
+      0.13,
+      dir > 0 ? -math.pi * 0.42 : -math.pi * 0.58,
+      dir > 0 ? -math.pi * 0.38 : math.pi * 0.38,
+    );
+  }
 }
 
 // -----------------------------------------------------------------------------

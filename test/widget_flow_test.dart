@@ -39,6 +39,39 @@ void main() {
   });
 
   testWidgets(
+    'Neck rotations, crossover toe touch, and IT band render cleanly across full keyframes',
+    (tester) async {
+      final targetIds = {
+        'neck_rotations',
+        'crossover_toe_touch',
+        'it_band_stretch',
+      };
+      for (final ex in StretchExercise.routine.where(
+        (e) => targetIds.contains(e.id),
+      )) {
+        for (final opt in ex.previewOptions) {
+          for (final p in [0.0, 0.25, 0.5, 0.75, 0.95]) {
+            await tester.pumpWidget(
+              MaterialApp(
+                home: Scaffold(
+                  body: ExerciseMotionPlayer(
+                    exercise: ex,
+                    cueOverride: opt.cue,
+                    isPlaying: false,
+                    externalProgress: p,
+                    height: 220,
+                  ),
+                ),
+              ),
+            );
+            expect(tester.takeException(), isNull);
+          }
+        }
+      }
+    },
+  );
+
+  testWidgets(
     'App navigates all 5 tabs on compact phone viewport without overflow',
     (tester) async {
       tester.view.physicalSize = const Size(360, 640);
