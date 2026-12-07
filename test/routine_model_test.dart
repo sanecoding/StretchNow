@@ -66,14 +66,39 @@ void main() {
       // Verify key tier mappings
       final twist = StretchExercise.findById('spinal_twist')!;
       expect(twist.forTier(RoutineTier.halfway).targetSummary, '2 / side');
+      expect(twist.forTier(RoutineTier.halfway).steps.length, 4);
+      expect(
+        twist.forTier(RoutineTier.halfway).steps.map((s) => s.motionCue).toList(),
+        [
+          MotionCue.twistLeft,
+          MotionCue.twistRight,
+          MotionCue.twistLeft,
+          MotionCue.twistRight,
+        ],
+      );
       expect(twist.forTier(RoutineTier.halfway).steps.first.isRepBased, isTrue);
+      expect(twist.forTier(RoutineTier.halfway).steps.first.targetReps, 1);
       expect(twist.forTier(RoutineTier.halfway).steps.first.secondsPerRep, 5.0);
       expect(twist.forTier(RoutineTier.sweatless).targetSummary, '3 / side');
+      expect(twist.forTier(RoutineTier.sweatless).steps.length, 6);
       expect(twist.forTier(RoutineTier.sweatless).steps.first.secondsPerRep, 5.0);
       expect(twist.forTier(RoutineTier.sweaty).targetSummary, '4 / side');
+      expect(twist.forTier(RoutineTier.sweaty).steps.length, 8);
       expect(twist.forTier(RoutineTier.sweaty).steps.first.secondsPerRep, 8.0);
       expect(twist.forTier(RoutineTier.intense).targetSummary, '5 / side');
+      expect(twist.forTier(RoutineTier.intense).steps.length, 10);
       expect(twist.forTier(RoutineTier.intense).steps.first.secondsPerRep, 10.0);
+
+      final scissors = StretchExercise.findById('skipping_scissors')!;
+      expect(scissors.forTier(RoutineTier.halfway).targetSummary, '15 reps');
+      expect(scissors.forTier(RoutineTier.sweatless).targetSummary, '20 reps');
+      expect(scissors.forTier(RoutineTier.sweaty).targetSummary, '30 reps');
+      expect(scissors.forTier(RoutineTier.intense).targetSummary, '40 reps');
+      for (final tier in RoutineTier.values) {
+        final step = scissors.forTier(tier).steps.first;
+        expect(step.isRepBased, isTrue);
+        expect(step.targetReps, greaterThan(0));
+      }
 
       final hollow = StretchExercise.findById('hollow_body_hold')!;
       expect(hollow.forTier(RoutineTier.halfway).targetSummary, '5s ×3');
@@ -191,6 +216,72 @@ void main() {
       expect(scheduleVm.repeatSummary, 'Weekdays');
 
       scheduleVm.dispose();
+    });
+
+    test('HistoryViewModel calendar supports manual tick/untick and month navigation', () async {
+      final storage = StorageService.inMemory();
+      final historyVm = HistoryViewModel(
+        storage,
+        clock: () => DateTime(2026, 12, 7, 10),
+      );
+      final homeVm = HomeViewModel(storage);
+
+      expect(historyVm.focusedMonthLabel, 'December 2026');
+      expect(historyVm.canGoToNextMonth, isFalse);
+      expect(historyVm.tickedDaysInFocusedMonth, 0);
+
+      final today = DateTime(2026, 12, 7);
+      final yesterday = DateTime(2026, 12, 6);
+      final tomorrow = DateTime(2026, 12, 8);
+
+      // Future day cannot be ticked
+      await historyVm.toggleDay(tomorrow);
+      expect(historyVm.isDayTicked(tomorrow), isFalse);
+      expect(historyVm.totalRoutines, 0);
+
+      // Manual tick of today & yesterday builds streak
+      await historyVm.toggleDay(today);
+      expect(historyVm.isDayTicked(today), isTrue);
+      expect(historyVm.currentStreak, 1);
+      expect(historyVm.longestStreak, 1);
+      expect(historyVm.totalRoutines, 1);
+      expect(historyVm.tickedDaysInFocusedMonth, 1);
+
+      await historyVm.toggleDay(yesterday);
+      expect(historyVm.isDayTicked(yesterday), isTrue);
+      expect(historyVm.currentStreak, 2);
+      expect(historyVm.longestStreak, 2);
+      expect(historyVm.totalRoutines, 2);
+      expect(historyVm.tickedDaysInFocusedMonth, 2);
+
+      // Navigate back to previous month, tick a day, verify all-time totals
+      historyVm.previousMonth();
+      expect(historyVm.focusedMonthLabel, 'November 2026');
+      expect(historyVm.canGoToNextMonth, isTrue);
+
+      final nov20 = DateTime(2026, 11, 20);
+      await historyVm.toggleDay(nov20);
+      expect(historyVm.isDayTicked(nov20), isTrue);
+      expect(historyVm.totalRoutines, 3);
+      expect(historyVm.currentStreak, 2);
+
+      historyVm.goToCurrentMonth();
+      expect(historyVm.focusedMonthLabel, 'December 2026');
+
+      // Manual untick of today recalculates streak back to yesterday (1)
+      await historyVm.toggleDay(today);
+      expect(historyVm.isDayTicked(today), isFalse);
+      expect(historyVm.currentStreak, 1);
+      expect(historyVm.totalRoutines, 2);
+
+      // Unticking yesterday resets current streak to 0 while nov20 remains
+      await historyVm.toggleDay(yesterday);
+      expect(historyVm.currentStreak, 0);
+      expect(historyVm.longestStreak, 1);
+      expect(historyVm.totalRoutines, 1);
+
+      homeVm.dispose();
+      historyVm.dispose();
     });
   });
 }

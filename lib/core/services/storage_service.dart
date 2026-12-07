@@ -29,6 +29,10 @@ class StorageService extends ChangeNotifier {
         _memorySettings = Map<String, String>.from(initialSettings ?? const {}),
         _useMemory = true;
 
+  Iterable<String> get appDataKeys => _useMemory
+      ? _memoryAppData.keys.toList()
+      : _appDataBox!.keys.whereType<String>().toList();
+
   // General App Data
   Future<void> saveString(String key, String value) async {
     if (_useMemory) {
@@ -45,6 +49,23 @@ class StorageService extends ChangeNotifier {
       _memoryAppData.addAll(entries);
     } else {
       await _appDataBox!.putAll(entries);
+    }
+    notifyListeners();
+  }
+
+  /// Atomically applies puts and removals to app data, then notifies once.
+  Future<void> updateAppData({
+    Map<String, String> put = const {},
+    Iterable<String> remove = const [],
+  }) async {
+    if (_useMemory) {
+      if (put.isNotEmpty) _memoryAppData.addAll(put);
+      for (final k in remove) {
+        _memoryAppData.remove(k);
+      }
+    } else {
+      if (put.isNotEmpty) await _appDataBox!.putAll(put);
+      if (remove.isNotEmpty) await _appDataBox!.deleteAll(remove);
     }
     notifyListeners();
   }

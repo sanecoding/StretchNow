@@ -75,6 +75,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(24),
         ),
       ),
+      tooltipTheme: const TooltipThemeData(preferBelow: false),
     );
   }
 
@@ -149,6 +150,7 @@ class AppTheme {
           borderRadius: BorderRadius.circular(24),
         ),
       ),
+      tooltipTheme: const TooltipThemeData(preferBelow: false),
     );
   }
 }

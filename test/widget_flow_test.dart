@@ -163,7 +163,31 @@ void main() {
 
       await tester.tap(find.text('History'));
       await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('This Week'), findsNothing);
+      final now = DateTime.now();
+      final todayCell =
+          find.byKey(ValueKey('calendar_day_${now.year}_${now.month}_${now.day}'));
+      expect(todayCell, findsOneWidget);
+
+      // Manually tick today on calendar, then scroll to verify Recent Activity updates
+      await tester.ensureVisible(todayCell);
+      await tester.pump();
+      await tester.tap(todayCell);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Tap a day to tick/untick · 1 ticked'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Manual check-in'));
+      await tester.pump(const Duration(milliseconds: 150));
       expect(find.text('Recent Activity'), findsOneWidget);
+      expect(find.text('Manual check-in'), findsOneWidget);
+
+      // Scroll back up to untick today and confirm removal
+      await tester.ensureVisible(todayCell);
+      await tester.pump();
+      await tester.tap(todayCell);
+      await tester.pump(const Duration(milliseconds: 150));
+      expect(find.text('Tap a day to tick/untick · 0 ticked'), findsOneWidget);
+      expect(find.text('Manual check-in'), findsNothing);
 
       await tester.tap(find.text('Settings'));
       await tester.pump(const Duration(milliseconds: 150));
@@ -361,17 +385,26 @@ void main() {
       await tester.pump();
 
       expect(find.text('Exercise 1 of 2 · Floor Block'), findsOneWidget);
-      expect(find.text('Left Side Twist'), findsOneWidget);
+      expect(find.text('Left Side Twist (1/2)'), findsOneWidget);
 
-      // First step finishes (2 reps * 5s = 10s) -> advances internally to Right Side
-      for (var i = 0; i < 105; i++) {
+      // Alternating rep 1 Left (5s) -> rep 1 Right (5s) -> rep 2 Left (5s) -> rep 2 Right (5s)
+      for (var i = 0; i < 55; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
-      expect(find.text('Exercise 1 of 2 · Floor Block'), findsOneWidget);
-      expect(find.text('Right Side Twist'), findsOneWidget);
+      expect(find.text('Right Side Twist (1/2)'), findsOneWidget);
 
-      // Final step finishes -> stays on Exercise 1 until user taps Next Exercise
-      for (var i = 0; i < 110; i++) {
+      for (var i = 0; i < 55; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Left Side Twist (2/2)'), findsOneWidget);
+
+      for (var i = 0; i < 55; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Right Side Twist (2/2)'), findsOneWidget);
+
+      // Final alternating rep finishes -> stays on Exercise 1 until user taps Next Exercise
+      for (var i = 0; i < 55; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
       expect(find.text('Exercise 1 of 2 · Floor Block'), findsOneWidget);
@@ -393,7 +426,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Repeat'));
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.text('Left Side Twist'), findsOneWidget);
+      expect(find.text('Left Side Twist (1/2)'), findsOneWidget);
 
       for (var i = 0; i < 215; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -426,6 +459,56 @@ void main() {
       await tester.tap(find.text('Finish'));
       await tester.pump(const Duration(milliseconds: 100));
       expect(find.text('Routine Complete!'), findsOneWidget);
+
+      homeVm.dispose();
+    },
+  );
+
+  testWidgets(
+    'RoutinePlayerScreen uses 3s default countdown between exercises and reps for Skipping Scissors',
+    (tester) async {
+      final storage = StorageService.inMemory();
+      final homeVm = HomeViewModel(storage);
+      final twist = StretchExercise.findById('spinal_twist')!;
+      final scissors = StretchExercise.findById('skipping_scissors')!;
+
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: homeVm,
+          child: MaterialApp(
+            home: RoutinePlayerScreen(
+              exercises: [twist, scissors],
+              initialIndex: 0,
+              tier: RoutineTier.halfway,
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // Exercise 1 starts with 3s prep countdown
+      expect(find.text('GET READY · EXERCISE #1'), findsOneWidget);
+      expect(find.text('3s'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Start Now'));
+      await tester.pump();
+      await tester.tap(find.text('Start Now'));
+      await tester.pump();
+      await tester.ensureVisible(find.text('Done'));
+      await tester.pump();
+      await tester.tap(find.text('Done'));
+      await tester.pump();
+
+      // Moving between exercises triggers 3s prep countdown for Exercise #11 (Skipping Scissors)
+      expect(find.text('GET READY · EXERCISE #11'), findsOneWidget);
+      expect(find.text('Skipping Scissors'), findsOneWidget);
+      expect(find.text('3s'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Start Now'));
+      await tester.pump();
+      await tester.tap(find.text('Start Now'));
+      await tester.pump();
+      expect(find.text('0/15'), findsOneWidget);
 
       homeVm.dispose();
     },

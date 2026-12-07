@@ -1,10 +1,24 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:stretchnow/features/history/history_view_model.dart';
 
 class HistoryScreen extends StatelessWidget {
   const HistoryScreen({super.key});
+
+  static const _completeGreen = Color(0xFF22C55E);
+  static const _weekdays = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+
+  Future<void> _onToggleDay(
+    HistoryViewModel viewModel,
+    DateTime date,
+  ) async {
+    await viewModel.toggleDay(date);
+    unawaited(HapticFeedback.selectionClick().catchError((_) {}));
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -15,8 +29,6 @@ class HistoryScreen extends StatelessWidget {
       backgroundColor: colorScheme.surface,
       body: Consumer<HistoryViewModel>(
         builder: (context, viewModel, _) {
-          final weekDays = viewModel.lastSevenDays;
-
           return Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),
@@ -40,7 +52,7 @@ class HistoryScreen extends StatelessWidget {
                       ),
                     ),
 
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 18),
 
                     // Stats row
                     Row(
@@ -74,54 +86,15 @@ class HistoryScreen extends StatelessWidget {
                       ],
                     ),
 
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 18),
 
-                    // Week at a glance
-                    Container(
-                      padding: const EdgeInsets.all(20),
-                      decoration: BoxDecoration(
-                        color: colorScheme.surfaceContainerHighest
-                            .withValues(alpha: 0.45),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color:
-                              colorScheme.outlineVariant.withValues(alpha: 0.4),
-                        ),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'This Week',
-                            style: theme.textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          const SizedBox(height: 18),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: weekDays.map((entry) {
-                              final progress = entry.goal > 0
-                                  ? (entry.completed / entry.goal)
-                                      .clamp(0.0, 1.0)
-                                  : 0.0;
-                              final isToday =
-                                  viewModel.formatDisplayDate(entry.date) ==
-                                      'Today';
-                              return _WeekDayDot(
-                                dayLabel:
-                                    viewModel.formatShortDay(entry.date),
-                                progress: progress,
-                                isToday: isToday,
-                                count: entry.completed,
-                              );
-                            }).toList(),
-                          ),
-                        ],
-                      ),
+                    // Interactive Exercise Calendar
+                    _ExerciseCalendarCard(
+                      viewModel: viewModel,
+                      onToggleDay: (d) => _onToggleDay(viewModel, d),
                     ),
 
-                    const SizedBox(height: 28),
+                    const SizedBox(height: 22),
 
                     Text(
                       'Recent Activity',
@@ -144,7 +117,7 @@ class HistoryScreen extends StatelessWidget {
                               ),
                               const SizedBox(height: 16),
                               Text(
-                                'No routine history yet.\nStart the full-body routine to log your first day!',
+                                'No routine history yet.\nStart the routine or tap any calendar day to tick your progress!',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
                                   color: colorScheme.onSurfaceVariant,
@@ -179,8 +152,7 @@ class HistoryScreen extends StatelessWidget {
                                 height: 36,
                                 decoration: BoxDecoration(
                                   color: isComplete
-                                      ? const Color(0xFF22C55E)
-                                          .withValues(alpha: 0.15)
+                                      ? _completeGreen.withValues(alpha: 0.15)
                                       : colorScheme.surfaceContainerHighest,
                                   borderRadius: BorderRadius.circular(10),
                                 ),
@@ -189,7 +161,7 @@ class HistoryScreen extends StatelessWidget {
                                       ? Icons.check_rounded
                                       : Icons.radio_button_unchecked,
                                   color: isComplete
-                                      ? const Color(0xFF22C55E)
+                                      ? _completeGreen
                                       : colorScheme.outline,
                                   size: 18,
                                 ),
@@ -230,8 +202,7 @@ class HistoryScreen extends StatelessWidget {
                                 ),
                                 decoration: BoxDecoration(
                                   color: isComplete
-                                      ? const Color(0xFF22C55E)
-                                          .withValues(alpha: 0.12)
+                                      ? _completeGreen.withValues(alpha: 0.12)
                                       : colorScheme.surfaceContainerHighest,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
@@ -239,7 +210,7 @@ class HistoryScreen extends StatelessWidget {
                                   '${entry.completed}/${entry.goal}',
                                   style: TextStyle(
                                     color: isComplete
-                                        ? const Color(0xFF22C55E)
+                                        ? _completeGreen
                                         : colorScheme.onSurfaceVariant,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 13,
@@ -259,6 +230,336 @@ class HistoryScreen extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+}
+
+class _ExerciseCalendarCard extends StatelessWidget {
+  final HistoryViewModel viewModel;
+  final ValueChanged<DateTime> onToggleDay;
+
+  const _ExerciseCalendarCard({
+    required this.viewModel,
+    required this.onToggleDay,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final cells = viewModel.calendarGridDays;
+    final tickedCount = viewModel.tickedDaysInFocusedMonth;
+
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: colorScheme.outlineVariant.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      viewModel.focusedMonthLabel,
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Tap a day to tick/untick · $tickedCount ticked',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (!viewModel.isCurrentMonth)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: TextButton(
+                    onPressed: viewModel.goToCurrentMonth,
+                    style: TextButton.styleFrom(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                    child: const Text('Today'),
+                  ),
+                ),
+              IconButton(
+                onPressed: viewModel.previousMonth,
+                icon: const Icon(Icons.chevron_left_rounded),
+                tooltip: 'Previous month',
+                visualDensity: VisualDensity.compact,
+              ),
+              IconButton(
+                onPressed:
+                    viewModel.canGoToNextMonth ? viewModel.nextMonth : null,
+                icon: const Icon(Icons.chevron_right_rounded),
+                tooltip: 'Next month',
+                visualDensity: VisualDensity.compact,
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: HistoryScreen._weekdays
+                .map(
+                  (w) => Expanded(
+                    child: Center(
+                      child: Text(
+                        w,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w600,
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
+          const SizedBox(height: 8),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 7,
+              mainAxisSpacing: 6,
+              crossAxisSpacing: 6,
+              childAspectRatio: 0.80,
+            ),
+            itemCount: cells.length,
+            itemBuilder: (context, index) {
+              final date = cells[index];
+              if (date == null) return const SizedBox.shrink();
+
+              return _CalendarDayCell(
+                key: ValueKey('calendar_day_${date.year}_${date.month}_${date.day}'),
+                date: date,
+                isToday: viewModel.isToday(date),
+                isFuture: viewModel.isFutureDay(date),
+                isTicked: viewModel.isDayTicked(date),
+                isPartial: viewModel.isDayPartial(date),
+                onTap: viewModel.isFutureDay(date)
+                    ? null
+                    : () => onToggleDay(date),
+              );
+            },
+          ),
+          const SizedBox(height: 14),
+          Wrap(
+            spacing: 14,
+            runSpacing: 6,
+            children: [
+              _CalendarLegendItem(
+                indicator: Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: HistoryScreen._completeGreen.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: HistoryScreen._completeGreen),
+                  ),
+                  child: const Icon(
+                    Icons.check_rounded,
+                    size: 10,
+                    color: HistoryScreen._completeGreen,
+                  ),
+                ),
+                label: 'Ticked',
+              ),
+              _CalendarLegendItem(
+                indicator: Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    color: colorScheme.primary.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: colorScheme.primary),
+                  ),
+                  child: Center(
+                    child: Container(
+                      width: 5,
+                      height: 5,
+                      decoration: BoxDecoration(
+                        color: colorScheme.primary,
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ),
+                ),
+                label: 'Partial',
+              ),
+              _CalendarLegendItem(
+                indicator: Container(
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                    border: Border.all(color: colorScheme.primary, width: 1.6),
+                  ),
+                ),
+                label: 'Today',
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _CalendarDayCell extends StatelessWidget {
+  final DateTime date;
+  final bool isToday;
+  final bool isFuture;
+  final bool isTicked;
+  final bool isPartial;
+  final VoidCallback? onTap;
+
+  const _CalendarDayCell({
+    super.key,
+    required this.date,
+    required this.isToday,
+    required this.isFuture,
+    required this.isTicked,
+    required this.isPartial,
+    this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    const green = HistoryScreen._completeGreen;
+
+    final Color bgColor;
+    final Color borderColor;
+    final Color textColor;
+
+    if (isFuture) {
+      bgColor = Colors.transparent;
+      borderColor = colorScheme.outlineVariant.withValues(alpha: 0.18);
+      textColor = colorScheme.onSurfaceVariant.withValues(alpha: 0.35);
+    } else if (isTicked) {
+      bgColor = green.withValues(alpha: 0.18);
+      borderColor = isToday ? colorScheme.primary : green;
+      textColor = colorScheme.onSurface;
+    } else if (isPartial) {
+      bgColor = colorScheme.primary.withValues(alpha: 0.10);
+      borderColor = colorScheme.primary;
+      textColor = colorScheme.onSurface;
+    } else if (isToday) {
+      bgColor = colorScheme.primary.withValues(alpha: 0.06);
+      borderColor = colorScheme.primary;
+      textColor = colorScheme.primary;
+    } else {
+      bgColor = colorScheme.surface.withValues(alpha: 0.55);
+      borderColor = colorScheme.outlineVariant.withValues(alpha: 0.35);
+      textColor = colorScheme.onSurface;
+    }
+
+    return Semantics(
+      label: '${date.year}-${date.month}-${date.day}',
+      checked: isTicked,
+      button: !isFuture,
+      child: Material(
+        color: bgColor,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(11),
+          side: BorderSide(
+            color: borderColor,
+            width: isToday || isTicked ? 1.5 : 1.0,
+          ),
+        ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(11),
+          child: Center(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 2),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '${date.day}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.0,
+                        fontWeight: (isToday || isTicked)
+                            ? FontWeight.w700
+                            : FontWeight.w500,
+                        color: textColor,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    if (isTicked)
+                      const Icon(
+                        Icons.check_rounded,
+                        size: 13,
+                        color: green,
+                      )
+                    else if (isPartial)
+                      Container(
+                        width: 5,
+                        height: 5,
+                        margin: const EdgeInsets.symmetric(vertical: 4),
+                        decoration: BoxDecoration(
+                          color: colorScheme.primary,
+                          shape: BoxShape.circle,
+                        ),
+                      )
+                    else
+                      const SizedBox(height: 13),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CalendarLegendItem extends StatelessWidget {
+  final Widget indicator;
+  final String label;
+
+  const _CalendarLegendItem({
+    required this.indicator,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        indicator,
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 11.5,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -313,79 +614,6 @@ class _StatCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _WeekDayDot extends StatelessWidget {
-  final String dayLabel;
-  final double progress;
-  final bool isToday;
-  final int count;
-
-  const _WeekDayDot({
-    required this.dayLabel,
-    required this.progress,
-    required this.isToday,
-    required this.count,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    final Color dotColor;
-    if (progress >= 1.0) {
-      dotColor = const Color(0xFF22C55E);
-    } else if (progress > 0) {
-      dotColor = colorScheme.primary;
-    } else {
-      dotColor = colorScheme.outlineVariant;
-    }
-
-    return Column(
-      children: [
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            SizedBox(
-              width: 34,
-              height: 34,
-              child: CircularProgressIndicator(
-                value: progress > 0 ? progress : 0.0,
-                strokeWidth: 3,
-                strokeCap: StrokeCap.round,
-                backgroundColor:
-                    colorScheme.outlineVariant.withValues(alpha: 0.3),
-                valueColor: AlwaysStoppedAnimation<Color>(dotColor),
-              ),
-            ),
-            if (progress >= 1.0)
-              Icon(Icons.check_rounded, size: 14, color: dotColor)
-            else
-              Text(
-                '$count',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w600,
-                  color: progress > 0
-                      ? colorScheme.onSurface
-                      : colorScheme.outlineVariant,
-                ),
-              ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        Text(
-          dayLabel,
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: isToday ? FontWeight.bold : FontWeight.w500,
-            color:
-                isToday ? colorScheme.primary : colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
     );
   }
 }

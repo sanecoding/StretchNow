@@ -236,26 +236,30 @@ class StretchExercise {
     required int repsPerSide,
     required int secondsPerRep,
   }) {
-    return [
-      ExercisePhaseStep(
-        title: 'Left Side Twist',
-        instruction:
-            'Drop both knees to the left for ${secondsPerRep}s, return to center.',
-        motionCue: MotionCue.twistLeft,
-        isRepBased: true,
-        targetReps: repsPerSide,
-        secondsPerRep: secondsPerRep.toDouble(),
-      ),
-      ExercisePhaseStep(
-        title: 'Right Side Twist',
-        instruction:
-            'Drop both knees to the right for ${secondsPerRep}s, return to center.',
-        motionCue: MotionCue.twistRight,
-        isRepBased: true,
-        targetReps: repsPerSide,
-        secondsPerRep: secondsPerRep.toDouble(),
-      ),
-    ];
+    final steps = <ExercisePhaseStep>[];
+    for (var rep = 1; rep <= repsPerSide; rep++) {
+      steps.addAll([
+        ExercisePhaseStep(
+          title: 'Left Side Twist ($rep/$repsPerSide)',
+          instruction:
+              'Drop both knees to the left for ${secondsPerRep}s, return to center.',
+          motionCue: MotionCue.twistLeft,
+          isRepBased: true,
+          targetReps: 1,
+          secondsPerRep: secondsPerRep.toDouble(),
+        ),
+        ExercisePhaseStep(
+          title: 'Right Side Twist ($rep/$repsPerSide)',
+          instruction:
+              'Drop both knees to the right for ${secondsPerRep}s, return to center.',
+          motionCue: MotionCue.twistRight,
+          isRepBased: true,
+          targetReps: 1,
+          secondsPerRep: secondsPerRep.toDouble(),
+        ),
+      ]);
+    }
+    return steps;
   }
 
   static List<ExercisePhaseStep> _hollowSets({
@@ -383,25 +387,25 @@ class StretchExercise {
       prescriptions: {
         RoutineTier.halfway: TierPrescription(
           targetSummary: '2 / side',
-          detailText: '2 Left + 2 Right (5s each)',
+          detailText: '2 Left + 2 Right alternating (5s each)',
           variantTag: '5s / rep',
           steps: _spinalTwistSteps(repsPerSide: 2, secondsPerRep: 5),
         ),
         RoutineTier.sweatless: TierPrescription(
           targetSummary: '3 / side',
-          detailText: '3 Left + 3 Right (5s each)',
+          detailText: '3 Left + 3 Right alternating (5s each)',
           variantTag: '5s / rep',
           steps: _spinalTwistSteps(repsPerSide: 3, secondsPerRep: 5),
         ),
         RoutineTier.sweaty: TierPrescription(
           targetSummary: '4 / side',
-          detailText: '4 Left + 4 Right (8s each)',
+          detailText: '4 Left + 4 Right alternating (8s each)',
           variantTag: '8s / rep',
           steps: _spinalTwistSteps(repsPerSide: 4, secondsPerRep: 8),
         ),
         RoutineTier.intense: TierPrescription(
           targetSummary: '5 / side',
-          detailText: '5 Left + 5 Right (10s each)',
+          detailText: '5 Left + 5 Right alternating (10s each)',
           variantTag: '10s / rep',
           steps: _spinalTwistSteps(repsPerSide: 5, secondsPerRep: 10),
         ),
@@ -1002,56 +1006,64 @@ class StretchExercise {
       focusArea: 'Cardio Rhythm',
       block: RoutineBlock.standingFinisher,
       motionId: ExerciseMotionId.skippingScissors,
-      previewCycleSeconds: 0.9,
+      previewCycleSeconds: 1.0,
       previewOptions: const [
         MotionPreviewOption('Steady Rhythm', MotionCue.skippingScissors),
       ],
       prescriptions: const {
         RoutineTier.halfway: TierPrescription(
-          targetSummary: '15s',
-          detailText: '15s light scissor hops',
+          targetSummary: '15 reps',
+          detailText: '15 light scissor reps',
           steps: [
             ExercisePhaseStep(
               title: 'Skipping Scissors',
               instruction: 'Light bounces on balls of feet, alternate legs smoothly.',
               motionCue: MotionCue.skippingScissors,
-              durationSeconds: 15,
+              isRepBased: true,
+              targetReps: 15,
+              secondsPerRep: 1.0,
             ),
           ],
         ),
         RoutineTier.sweatless: TierPrescription(
-          targetSummary: '20s',
-          detailText: '20s steady scissor hops',
+          targetSummary: '20 reps',
+          detailText: '20 steady scissor reps',
           steps: [
             ExercisePhaseStep(
               title: 'Skipping Scissors',
               instruction: 'Keep a steady, playful rhythm; soft knees on every landing.',
               motionCue: MotionCue.skippingScissors,
-              durationSeconds: 20,
+              isRepBased: true,
+              targetReps: 20,
+              secondsPerRep: 1.0,
             ),
           ],
         ),
         RoutineTier.sweaty: TierPrescription(
-          targetSummary: '30s',
-          detailText: '30s steady scissor hops',
+          targetSummary: '30 reps',
+          detailText: '30 steady scissor reps',
           steps: [
             ExercisePhaseStep(
               title: 'Skipping Scissors',
               instruction: 'Crisp front-to-back switches, relaxed shoulders.',
               motionCue: MotionCue.skippingScissors,
-              durationSeconds: 30,
+              isRepBased: true,
+              targetReps: 30,
+              secondsPerRep: 1.0,
             ),
           ],
         ),
         RoutineTier.intense: TierPrescription(
-          targetSummary: '40s',
-          detailText: '40s energetic scissor hops',
+          targetSummary: '40 reps',
+          detailText: '40 energetic scissor reps',
           steps: [
             ExercisePhaseStep(
               title: 'Skipping Scissors',
               instruction: 'Maintain light, bouncy cadence without calf strain.',
               motionCue: MotionCue.skippingScissors,
-              durationSeconds: 40,
+              isRepBased: true,
+              targetReps: 40,
+              secondsPerRep: 1.0,
             ),
           ],
         ),

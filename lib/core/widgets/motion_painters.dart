@@ -380,8 +380,8 @@ void _paintSpinalTwist(_PaintContext ctx, double t, MotionCue cue) {
     final hold = _easeHoldPingPong(t);
     kneeDir = hold * 0.95 + (hold > 0.85 ? breath : 0.0);
   } else {
-    // Full L <-> R sweep with gentle pauses on each side
-    final wave = math.sin(t * math.pi * 2);
+    // Full L <-> R sweep with gentle pauses on each side (left first to match badge)
+    final wave = -math.sin(t * math.pi * 2);
     kneeDir = wave.sign * Curves.easeInOut.transform(wave.abs());
   }
 
