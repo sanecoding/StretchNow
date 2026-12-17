@@ -6,6 +6,82 @@ import 'package:stretchnow/features/history/history_view_model.dart';
 import 'package:stretchnow/features/home/home_view_model.dart';
 import 'package:stretchnow/features/schedule/schedule_view_model.dart';
 import 'package:stretchnow/features/settings/settings_view_model.dart';
+import 'package:timezone/timezone.dart' as tz;
+
+class _ScheduledCall {
+  final int id;
+  final tz.TZDateTime scheduledDate;
+  final String channelId;
+  final bool enableVibration;
+
+  _ScheduledCall({
+    required this.id,
+    required this.scheduledDate,
+    required this.channelId,
+    required this.enableVibration,
+  });
+}
+
+class _FakeNotificationDriver implements LocalNotificationDriver {
+  bool permissionGranted = true;
+  bool notificationsEnabled = true;
+  String? timezoneId = 'Africa/Lagos';
+  int cancelAllCount = 0;
+  final List<int> cancelledIds = [];
+  final List<_ScheduledCall> scheduled = [];
+
+  @override
+  Future<bool> initialize() async => true;
+
+  @override
+  Future<void> ensureChannels() async {}
+
+  @override
+  Future<bool> areNotificationsEnabled() async => notificationsEnabled;
+
+  @override
+  Future<bool> requestPermissions() async {
+    notificationsEnabled = permissionGranted;
+    return permissionGranted;
+  }
+
+  @override
+  Future<void> cancelAll() async {
+    cancelAllCount++;
+    scheduled.clear();
+  }
+
+  @override
+  Future<void> cancel(int id) async {
+    cancelledIds.add(id);
+    scheduled.removeWhere((s) => s.id == id);
+  }
+
+  @override
+  Future<void> scheduleWeekly({
+    required int id,
+    required String title,
+    required String body,
+    required tz.TZDateTime scheduledDate,
+    required String channelId,
+    required String channelName,
+    required String channelDescription,
+    required bool enableVibration,
+    required String payload,
+  }) async {
+    scheduled.add(
+      _ScheduledCall(
+        id: id,
+        scheduledDate: scheduledDate,
+        channelId: channelId,
+        enableVibration: enableVibration,
+      ),
+    );
+  }
+
+  @override
+  Future<String?> getLocalTimezoneId() async => timezoneId;
+}
 
 void main() {
   group('StretchExercise routine specification', () {
@@ -220,11 +296,9 @@ void main() {
 
     test('HistoryViewModel calendar supports manual tick/untick and month navigation', () async {
       final storage = StorageService.inMemory();
-      final historyVm = HistoryViewModel(
-        storage,
-        clock: () => DateTime(2026, 12, 7, 10),
-      );
-      final homeVm = HomeViewModel(storage);
+      DateTime fixedClock() => DateTime(2026, 12, 7, 10);
+      final historyVm = HistoryViewModel(storage, clock: fixedClock);
+      final homeVm = HomeViewModel(storage, clock: fixedClock);
 
       expect(historyVm.focusedMonthLabel, 'December 2026');
       expect(historyVm.canGoToNextMonth, isFalse);
@@ -282,6 +356,54 @@ void main() {
 
       homeVm.dispose();
       historyVm.dispose();
+    });
+
+    test('NotificationService schedules wake-up weekdays and handles permission state', () async {
+      final driver = _FakeNotificationDriver();
+      // Thursday Dec 17, 2026 at 06:50 local time
+      final fixedNow = DateTime(2026, 12, 17, 6, 50);
+      final notifService = NotificationService(
+        driver: driver,
+        nowProvider: () => fixedNow,
+      );
+      final storage = StorageService.inMemory();
+      final scheduleVm = ScheduleViewModel(storage, notifService);
+
+      await scheduleVm.updateWakeUpTime(6, 45);
+      await scheduleVm.updateDelayMinutes(10); // 6:55 AM (after 6:50 on Thursday)
+      await scheduleVm.setRepeatPreset(ScheduleViewModel.weekdaysOnly);
+
+      expect(driver.scheduled.length, 5);
+      expect(driver.scheduled.map((e) => e.id).toList(), [101, 102, 103, 104, 105]);
+      // Thursday (ID 104) is today at 06:55 since 06:55 > 06:50
+      final thursday = driver.scheduled.firstWhere((e) => e.id == 104);
+      expect(thursday.scheduledDate.year, 2026);
+      expect(thursday.scheduledDate.month, 12);
+      expect(thursday.scheduledDate.day, 17);
+      expect(thursday.scheduledDate.hour, 6);
+      expect(thursday.scheduledDate.minute, 55);
+      expect(thursday.channelId, NotificationService.vibrateChannelId);
+      expect(thursday.enableVibration, isTrue);
+
+      // Toggling vibration switches to quiet channel
+      final settingsVm = SettingsViewModel(storage, notifService);
+      await settingsVm.toggleVibration(false);
+      expect(driver.scheduled.last.channelId, NotificationService.quietChannelId);
+      expect(driver.scheduled.last.enableVibration, isFalse);
+
+      // Toggling reminder off cancels all scheduled notifications
+      expect(await scheduleVm.toggleReminder(false), isTrue);
+      expect(scheduleVm.reminderEnabled, isFalse);
+      expect(driver.scheduled, isEmpty);
+
+      // Denying OS notification permission keeps reminder disabled
+      driver.permissionGranted = false;
+      expect(await scheduleVm.toggleReminder(true), isFalse);
+      expect(scheduleVm.reminderEnabled, isFalse);
+      expect(driver.scheduled, isEmpty);
+
+      settingsVm.dispose();
+      scheduleVm.dispose();
     });
   });
 }

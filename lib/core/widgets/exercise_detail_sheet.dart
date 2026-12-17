@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:stretchnow/core/models/stretch_model.dart';
+import 'package:stretchnow/core/theme/app_theme.dart';
 import 'package:stretchnow/core/widgets/exercise_motion_player.dart';
 
 Future<void> showExerciseDetailSheet({
@@ -152,7 +152,7 @@ class _ExerciseDetailSheetState extends State<_ExerciseDetailSheet> {
               const SizedBox(height: 8),
               Text(
                 ex.name,
-                style: GoogleFonts.outfit(
+                style: AppFonts.outfit(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
                   color: colorScheme.onSurface,

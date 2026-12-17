@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:stretchnow/core/models/stretch_model.dart';
+import 'package:stretchnow/core/theme/app_theme.dart';
 import 'package:stretchnow/core/widgets/exercise_motion_player.dart';
 import 'package:stretchnow/features/home/home_view_model.dart';
 
@@ -438,7 +438,7 @@ class _RoutinePlayerScreenState extends State<RoutinePlayerScreen>
         Text(
           _exercise.name,
           textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(
+          style: AppFonts.outfit(
             fontSize: 25,
             fontWeight: FontWeight.bold,
             color: colorScheme.onSurface,
@@ -491,7 +491,7 @@ class _RoutinePlayerScreenState extends State<RoutinePlayerScreen>
               ),
               Text(
                 '${prepLeft}s',
-                style: GoogleFonts.jetBrainsMono(
+                style: AppFonts.jetBrainsMono(
                   fontSize: 24,
                   fontWeight: FontWeight.bold,
                 ),
@@ -614,7 +614,7 @@ class _RoutinePlayerScreenState extends State<RoutinePlayerScreen>
         Text(
           _exercise.name,
           textAlign: TextAlign.center,
-          style: GoogleFonts.outfit(
+          style: AppFonts.outfit(
             fontSize: 26,
             fontWeight: FontWeight.bold,
             color: colorScheme.onSurface,
@@ -706,7 +706,7 @@ class _RoutinePlayerScreenState extends State<RoutinePlayerScreen>
                         ),
                         Text(
                           'DONE',
-                          style: GoogleFonts.jetBrainsMono(
+                          style: AppFonts.jetBrainsMono(
                             fontSize: 10.5,
                             fontWeight: FontWeight.bold,
                             color: completeColor,
@@ -720,7 +720,7 @@ class _RoutinePlayerScreenState extends State<RoutinePlayerScreen>
                       children: [
                         Text(
                           primaryCounter,
-                          style: GoogleFonts.jetBrainsMono(
+                          style: AppFonts.jetBrainsMono(
                             fontSize: step.isRepBased ? 18 : 22,
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurface,
@@ -1011,7 +1011,7 @@ class _RoutinePlayerScreenState extends State<RoutinePlayerScreen>
                   Text(
                     'Routine Complete!',
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.outfit(
+                    style: AppFonts.outfit(
                       fontSize: 32,
                       fontWeight: FontWeight.bold,
                       color: colorScheme.onSurface,
@@ -1106,7 +1106,7 @@ class _CompleteStat extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           value,
-          style: GoogleFonts.outfit(
+          style: AppFonts.outfit(
             fontSize: 22,
             fontWeight: FontWeight.bold,
           ),

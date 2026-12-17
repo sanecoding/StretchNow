@@ -3,6 +3,7 @@ import 'package:stretchnow/core/constants/app_constants.dart';
 import 'package:stretchnow/core/models/stretch_model.dart';
 import 'package:stretchnow/core/services/notification_service.dart';
 import 'package:stretchnow/core/services/storage_service.dart';
+import 'package:stretchnow/features/schedule/schedule_view_model.dart';
 
 class SettingsViewModel extends ChangeNotifier {
   final StorageService _storageService;
@@ -93,19 +94,34 @@ class SettingsViewModel extends ChangeNotifier {
     );
   }
 
-  Future<void> toggleNotifications(bool value) async {
-    _notificationsEnabled = value;
+  Future<bool> toggleNotifications(bool value) async {
+    if (value) {
+      final granted = await _notificationService.requestPermissions();
+      if (!granted) {
+        _notificationsEnabled = false;
+        await _storageService.saveSettingBool(
+          AppConstants.keyNotificationsEnabled,
+          false,
+        );
+        await _notificationService.cancelAllReminders();
+        return false;
+      }
+      _notificationsEnabled = true;
+      await _storageService.saveSettingBool(
+        AppConstants.keyNotificationsEnabled,
+        true,
+      );
+      await _rescheduleWakeUp();
+      return true;
+    }
+
+    _notificationsEnabled = false;
     await _storageService.saveSettingBool(
       AppConstants.keyNotificationsEnabled,
-      value,
+      false,
     );
-
-    if (value) {
-      await _notificationService.requestPermissions();
-      await _rescheduleWakeUp();
-    } else {
-      await _notificationService.cancelAllReminders();
-    }
+    await _notificationService.cancelAllReminders();
+    return true;
   }
 
   Future<void> toggleVibration(bool value) async {
@@ -121,32 +137,10 @@ class SettingsViewModel extends ChangeNotifier {
   }
 
   Future<void> _rescheduleWakeUp() async {
-    final baseHour = _storageService.getInt(
-      AppConstants.keyWakeUpHour,
-      defaultValue: 7,
-    );
-    final baseMinute = _storageService.getInt(
-      AppConstants.keyWakeUpMinute,
-      defaultValue: 0,
-    );
-    final delay = _storageService.getInt(
-      AppConstants.keyWakeUpDelayMinutes,
-      defaultValue: 0,
-    );
-    final rawDays = _storageService.getString(AppConstants.keyWakeUpDays) ?? '';
-    final days = rawDays
-        .split(',')
-        .map((e) => int.tryParse(e.trim()))
-        .whereType<int>()
-        .where((d) => d >= 1 && d <= 7)
-        .toSet();
-    final totalMinutes = (baseHour * 60 + baseMinute + delay) % (24 * 60);
-
-    await _notificationService.scheduleWakeUpRoutine(
-      hour: totalMinutes ~/ 60,
-      minute: totalMinutes % 60,
-      repeatDays: days.isEmpty ? {1, 2, 3, 4, 5, 6, 7} : days,
-      vibrationsEnabled: _vibrationEnabled,
+    await ScheduleViewModel.syncFromStorage(
+      _storageService,
+      _notificationService,
+      onlyIfAlreadyPermitted: true,
     );
   }
 

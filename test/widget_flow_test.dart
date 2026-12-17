@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:stretchnow/core/models/stretch_model.dart';
 import 'package:stretchnow/core/services/notification_service.dart';
@@ -11,9 +10,6 @@ import 'package:stretchnow/features/routine/routine_player_screen.dart';
 import 'package:stretchnow/main.dart';
 
 void main() {
-  setUpAll(() {
-    GoogleFonts.config.allowRuntimeFetching = false;
-  });
 
   testWidgets('All 12 ExerciseMotionPlayer widgets render and animate cleanly', (
     tester,

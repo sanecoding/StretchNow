@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:stretchnow/core/models/stretch_model.dart';
+import 'package:stretchnow/core/theme/app_theme.dart';
 import 'package:stretchnow/core/widgets/exercise_detail_sheet.dart';
 import 'package:stretchnow/core/widgets/exercise_motion_player.dart';
 import 'package:stretchnow/core/widgets/routine_tier_selector.dart';
@@ -49,7 +49,7 @@ class HomeScreen extends StatelessWidget {
                             children: [
                               Text(
                                 homeVm.greeting,
-                                style: GoogleFonts.outfit(
+                                style: AppFonts.outfit(
                                   fontSize: 28,
                                   fontWeight: FontWeight.bold,
                                   color: colorScheme.onSurface,
@@ -225,7 +225,7 @@ class HomeScreen extends StatelessWidget {
                               const SizedBox(width: 8),
                               Text(
                                 currentPresc.targetSummary,
-                                style: GoogleFonts.jetBrainsMono(
+                                style: AppFonts.jetBrainsMono(
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold,
                                   color: colorScheme.onSurface,
@@ -236,7 +236,7 @@ class HomeScreen extends StatelessWidget {
                           const SizedBox(height: 10),
                           Text(
                             currentEx.name,
-                            style: GoogleFonts.outfit(
+                            style: AppFonts.outfit(
                               fontSize: 24,
                               fontWeight: FontWeight.bold,
                               color: colorScheme.onSurface,
@@ -356,7 +356,7 @@ class HomeScreen extends StatelessWidget {
                       children: [
                         Text(
                           'Routine Flow (1–12)',
-                          style: GoogleFonts.outfit(
+                          style: AppFonts.outfit(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurface,
@@ -568,7 +568,7 @@ class _RoutineStepTile extends StatelessWidget {
                       )
                     : Text(
                         exercise.number.toString().padLeft(2, '0'),
-                        style: GoogleFonts.jetBrainsMono(
+                        style: AppFonts.jetBrainsMono(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
                           color: tierColor,
@@ -608,7 +608,7 @@ class _RoutineStepTile extends StatelessWidget {
                 ),
                 child: Text(
                   prescription.targetSummary,
-                  style: GoogleFonts.jetBrainsMono(
+                  style: AppFonts.jetBrainsMono(
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
                     color: tierColor,

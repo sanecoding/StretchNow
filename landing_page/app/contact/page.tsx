@@ -24,8 +24,8 @@ export default function Contact() {
                                 </div>
                                 <div>
                                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-1">Email Support</h3>
-                                    <a href="mailto:support@stretchnow.app" className="text-indigo-600 dark:text-indigo-400 hover:underline">
-                                        support@stretchnow.app
+                                    <a href="mailto:ikitaiapps@gmail.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">
+                                        ikitaiapps@gmail.com
                                     </a>
                                 </div>
                             </div>

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:stretchnow/core/models/stretch_model.dart';
+import 'package:stretchnow/core/theme/app_theme.dart';
 import 'package:stretchnow/core/widgets/exercise_detail_sheet.dart';
 import 'package:stretchnow/core/widgets/exercise_motion_player.dart';
 import 'package:stretchnow/core/widgets/routine_tier_selector.dart';
@@ -37,7 +37,7 @@ class StretchesScreen extends StatelessWidget {
                           children: [
                             Text(
                               'Exercise Motions',
-                              style: GoogleFonts.outfit(
+                              style: AppFonts.outfit(
                                 fontSize: 28,
                                 fontWeight: FontWeight.bold,
                                 color: colorScheme.onSurface,
@@ -294,7 +294,7 @@ class _ExerciseMotionCard extends StatelessWidget {
                   ),
                   child: Text(
                     '#${exercise.number.toString().padLeft(2, '0')}',
-                    style: GoogleFonts.jetBrainsMono(
+                    style: AppFonts.jetBrainsMono(
                       fontSize: 11,
                       fontWeight: FontWeight.bold,
                       color: accent,
@@ -351,7 +351,7 @@ class _ExerciseMotionCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   presc.targetSummary,
-                  style: GoogleFonts.jetBrainsMono(
+                  style: AppFonts.jetBrainsMono(
                     fontSize: 11,
                     fontWeight: FontWeight.bold,
                     color: activeTier.accentColor,

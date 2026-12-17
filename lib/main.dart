@@ -24,6 +24,11 @@ void main() async {
   final storageService = StorageService();
   final notificationService = NotificationService();
   await notificationService.init();
+  await ScheduleViewModel.syncFromStorage(
+    storageService,
+    notificationService,
+    onlyIfAlreadyPermitted: true,
+  );
 
   runApp(
     DevicePreview(

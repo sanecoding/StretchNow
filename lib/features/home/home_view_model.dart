@@ -5,8 +5,12 @@ import 'package:stretchnow/core/services/storage_service.dart';
 
 class HomeViewModel extends ChangeNotifier {
   final StorageService _storageService;
+  final DateTime Function() _clock;
 
-  HomeViewModel(this._storageService) {
+  HomeViewModel(
+    this._storageService, {
+    DateTime Function()? clock,
+  }) : _clock = clock ?? DateTime.now {
     _storageService.addListener(_onStorageChanged);
     loadState();
   }
@@ -60,7 +64,7 @@ class HomeViewModel extends ChangeNotifier {
   StretchExercise get currentExercise => routine[nextExerciseIndex];
 
   String get greeting {
-    final hour = DateTime.now().hour;
+    final hour = _clock().hour;
     if (hour < 12) return 'Good Morning';
     if (hour < 17) return 'Good Afternoon';
     return 'Good Evening';
@@ -84,7 +88,7 @@ class HomeViewModel extends ChangeNotifier {
   }
 
   void loadState() {
-    final today = todayDateStr();
+    final today = todayDateStr(_clock());
 
     _selectedTier = RoutineTier.fromId(
       _storageService.getSettingString(AppConstants.keySelectedTier),

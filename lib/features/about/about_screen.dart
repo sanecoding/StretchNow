@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
+import 'package:stretchnow/core/theme/app_theme.dart';
 
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -42,7 +42,7 @@ class AboutScreen extends StatelessWidget {
                 const SizedBox(height: 24),
                 Text(
                   'StretchNow',
-                  style: GoogleFonts.outfit(
+                  style: AppFonts.outfit(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
                     color: colorScheme.primary,

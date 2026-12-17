@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:stretchnow/core/models/stretch_model.dart';
+import 'package:stretchnow/core/theme/app_theme.dart';
 
 /// Shared 4-option tier selector bar (Halfway, Sweatless, Sweaty, Intense).
 class RoutineTierSelector extends StatelessWidget {
@@ -51,7 +51,7 @@ class RoutineTierSelector extends StatelessWidget {
                     children: [
                       Text(
                         tier.badge,
-                        style: GoogleFonts.outfit(
+                        style: AppFonts.outfit(
                           fontSize: 15,
                           fontWeight: FontWeight.w800,
                           color: isSelected ? Colors.white : color,

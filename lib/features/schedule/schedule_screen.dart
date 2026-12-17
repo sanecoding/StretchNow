@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:stretchnow/core/services/notification_service.dart';
+import 'package:stretchnow/core/theme/app_theme.dart';
 import 'package:stretchnow/features/home/home_view_model.dart';
 import 'package:stretchnow/features/routine/routine_player_screen.dart';
 import 'package:stretchnow/features/schedule/schedule_view_model.dart';
@@ -36,7 +37,7 @@ class ScheduleScreen extends StatelessWidget {
                         children: [
                           Text(
                             'Wake-Up Routine',
-                            style: GoogleFonts.outfit(
+                            style: AppFonts.outfit(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
                               color: colorScheme.onSurface,
@@ -109,7 +110,18 @@ class ScheduleScreen extends StatelessWidget {
                             ),
                             Switch(
                               value: viewModel.reminderEnabled,
-                              onChanged: viewModel.toggleReminder,
+                              onChanged: (enabled) async {
+                                final ok = await viewModel.toggleReminder(enabled);
+                                if (!ok && context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text(
+                                        NotificationService.permissionDeniedHint,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
                             ),
                           ],
                         ),
@@ -151,7 +163,7 @@ class ScheduleScreen extends StatelessWidget {
                                     alignment: Alignment.centerLeft,
                                     child: Text(
                                       viewModel.formattedWakeUpTime,
-                                      style: GoogleFonts.outfit(
+                                      style: AppFonts.outfit(
                                         fontSize: 32,
                                         fontWeight: FontWeight.bold,
                                         color: colorScheme.onSurface,

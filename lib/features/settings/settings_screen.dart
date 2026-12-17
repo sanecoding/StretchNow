@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'package:stretchnow/core/models/stretch_model.dart';
+import 'package:stretchnow/core/services/notification_service.dart';
+import 'package:stretchnow/core/theme/app_theme.dart';
 import 'package:stretchnow/features/about/about_screen.dart';
 import 'package:stretchnow/features/settings/settings_view_model.dart';
 
@@ -29,7 +30,7 @@ class SettingsScreen extends StatelessWidget {
                       padding: const EdgeInsets.only(top: 4, bottom: 4),
                       child: Text(
                         'Settings',
-                        style: GoogleFonts.outfit(
+                        style: AppFonts.outfit(
                           fontSize: 28,
                           fontWeight: FontWeight.bold,
                           color: colorScheme.onSurface,
@@ -184,7 +185,19 @@ class SettingsScreen extends StatelessWidget {
                           title: 'Wake-Up Reminders',
                           subtitle: 'Daily prompt when you wake up',
                           value: viewModel.notificationsEnabled,
-                          onChanged: viewModel.toggleNotifications,
+                          onChanged: (enabled) async {
+                            final ok =
+                                await viewModel.toggleNotifications(enabled);
+                            if (!ok && context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text(
+                                    NotificationService.permissionDeniedHint,
+                                  ),
+                                ),
+                              );
+                            }
+                          },
                         ),
                         Divider(
                           height: 1,
@@ -285,7 +298,7 @@ class SettingsScreen extends StatelessWidget {
                           onTap: () => _showPolicyDialog(
                             context,
                             'Privacy Policy',
-                            'We do not collect any personal data. All your routines and history remain securely stored on your local device.',
+                            'StretchNow works completely offline and does not collect or share personal data. All your routines, calendar history, and wake-up preferences remain stored locally on your device.\n\nQuestions? Email ikitaiapps@gmail.com',
                           ),
                         ),
                         Divider(
@@ -388,10 +401,6 @@ class SettingsScreen extends StatelessWidget {
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
             onPressed: () {
               viewModel.resetData();
               Navigator.pop(context);
@@ -409,6 +418,10 @@ class SettingsScreen extends StatelessWidget {
               'Reset',
               style: TextStyle(color: colorScheme.error),
             ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
           ),
         ],
       ),

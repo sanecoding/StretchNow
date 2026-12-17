@@ -59,7 +59,7 @@ export default function PrivacyPolicy() {
                     <section>
                         <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">6. Contact Us</h2>
                         <p>
-                            If you have any questions or concerns about this Privacy Policy, please contact us at: <a href="mailto:support@stretchnow.app" className="text-indigo-600 dark:text-indigo-400 hover:underline">support@stretchnow.app</a>
+                            If you have any questions or concerns about this Privacy Policy, please contact us at: <a href="mailto:ikitaiapps@gmail.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">ikitaiapps@gmail.com</a>
                         </p>
                     </section>
                 </div>

@@ -55,7 +55,7 @@ export default function TermsOfService() {
                     <section>
                         <h2 className="text-2xl font-semibold text-gray-900 dark:text-white mb-4">7. Contact Information</h2>
                         <p>
-                            If you have any questions regarding these Terms, please contact: <a href="mailto:legal@stretchnow.app" className="text-indigo-600 dark:text-indigo-400 hover:underline">legal@stretchnow.app</a>
+                            If you have any questions regarding these Terms, please contact: <a href="mailto:ikitaiapps@gmail.com" className="text-indigo-600 dark:text-indigo-400 hover:underline">ikitaiapps@gmail.com</a>
                         </p>
                     </section>
                 </div>

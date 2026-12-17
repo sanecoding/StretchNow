@@ -11,8 +11,8 @@ Date: March 16, 2026
 | Package Name | com.stretchnow.app |
 | Primary Color | #8B5CF6 |
 | Website URL | https://stretchnow.app |
-| Support Email | support@stretchnow.app |
-| Privacy Policy URL | https://stretchnow.app/privacy-policy |
+| Support Email | ikitaiapps@gmail.com |
+| Privacy Policy URL | https://stretchnow-privacy.web.app/privacy-policy |
 
 ## Phase 1: Branding and Visuals
 
@@ -48,7 +48,7 @@ Date: March 16, 2026
 
 - [x] Play Store listing file exists at docs/release/play_store_listing.txt.
 - [x] Privacy policy file exists at docs/release/privacy_policy.md.
-- [ ] Verify hosted privacy policy page is publicly accessible at https://stretchnow.app/privacy-policy.
+- [x] Verify hosted privacy policy page is publicly accessible at https://stretchnow-privacy.web.app/privacy-policy.
 - [ ] Add phone screenshots to docs/release/screenshots/ (minimum 2).
 - [ ] Add optional tablet screenshots if targeting tablets.
 - [ ] Add feature graphic file at docs/release/featured_graphic_stretchnow.png.

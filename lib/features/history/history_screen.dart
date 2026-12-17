@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
+import 'package:stretchnow/core/theme/app_theme.dart';
 import 'package:stretchnow/features/history/history_view_model.dart';
 
 class HistoryScreen extends StatelessWidget {
@@ -43,7 +43,7 @@ class HistoryScreen extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 4, bottom: 4),
                         child: Text(
                           'History',
-                          style: GoogleFonts.outfit(
+                          style: AppFonts.outfit(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
                             color: colorScheme.onSurface,
@@ -597,7 +597,7 @@ class _StatCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             value,
-            style: GoogleFonts.outfit(
+            style: AppFonts.outfit(
               fontSize: 26,
               fontWeight: FontWeight.bold,
               color: colorScheme.onSurface,

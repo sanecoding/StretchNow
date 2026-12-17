@@ -1,3 +1,38 @@
 Title: StretchNow
-Short Description: A gentle reminder to move your body during the day.
-Full Description: StretchNow is a simple, easy-to-use application designed to help you build a healthy habit of stretching and moving throughout your busy day. Whether you work at a desk or are simply looking to be more active, StretchNow provides gentle nudges to take a short break and stretch. Stay healthy, stay active, and feel better with StretchNow!
+Short Description: 12 lazy stretch routine for full body health
+Support Email: ikitaiapps@gmail.com
+Privacy Policy URL: https://stretchnow-privacy.web.app/privacy-policy
+
+Full Description:
+StretchNow is a lazy stretch routine built for people who want a healthy, non-stressful, fixed full-body workout routine of just 12 exercises.
+
+No complicated programs, no endless workout browsing, and no burnout. Just one clean, balanced 12-move sequence with live animated motion guides you can follow right when you wake up or anytime during the day.
+
+THE FIXED 12-EXERCISE ROUTINE
+
+Floor Block
+1. Spinal Twist — Alternating left-to-right spine & core rotation
+2. Hamstring Bridge — Hamstrings, glutes & lower back (posterior chain)
+3. Hollow Body Hold — Deep abs & anterior core stability
+4. Push-Ups — Chest, shoulders & triceps (knees down, standard, or feet elevated)
+
+Plank & Spine
+5. Standard Plank — Full core trunk & shoulder stability
+6. Kneeling Cobra to Child's Pose — Rep-based spine articulation, chest, shoulders & hips
+
+Standing & Finisher
+7. Neck Rotations — Left/right turns, ear-to-shoulder tilts & circular rolls in both directions
+8. Bending Crossover Toe Touch — Hamstrings, hips & upper-back rotation
+9. Standing Reverse Fly — Upper back, rear delts & shoulder-blade posture
+10. Left & Right IT Band Stretch — Outer hips & IT band
+11. Skipping Scissors — Rep-based light cardio rhythm for calves, ankles & circulation
+12. Squats — Quads, glutes, hips & lower body strength
+
+DESIGNED TO STAY SIMPLE & SUSTAINABLE
+• Four gentle, safe levels: Pick Halfway, Sweatless, Sweaty, or Intense — each sized within safe, gentle everyday limits.
+• Clear motion demonstrations: Front, side, and overhead animated figures show posture, holds, reps, and direction cues for every exercise.
+• You control the pace: Exercises never auto-skip ahead of you — tap Next Exercise or Repeat when you are ready, with a customizable prep countdown (3s default) and auto-paced or manual rep tapping.
+• Track consistency privately: Log your daily completion on an interactive monthly calendar (tick or untick any day), track streaks, pin favorites, and set your wake-up stretch schedule with on-device reminders and no account required.
+
+HEALTH & NON-MEDICAL DISCLAIMER
+StretchNow is designed for general fitness and wellness only. It is not a medical device and does not provide medical advice, diagnosis, treatment, or physical therapy. Always move comfortably within your own range of motion, stop immediately if you experience sharp pain or discomfort, and consult a healthcare professional before starting any new exercise routine if you have an injury or medical condition.

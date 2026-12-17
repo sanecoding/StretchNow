@@ -33,6 +33,63 @@ class ScheduleViewModel extends ChangeNotifier {
 
   void _onStorageChanged() => _initScheduleData();
 
+  static Set<int> parseRepeatDays(String? rawDays) {
+    if (rawDays != null && rawDays.trim().isNotEmpty) {
+      final parsed = rawDays
+          .split(',')
+          .map((e) => int.tryParse(e.trim()))
+          .whereType<int>()
+          .where((d) => d >= 1 && d <= 7)
+          .toSet();
+      if (parsed.isNotEmpty) return parsed;
+    }
+    return Set<int>.from(everyDay);
+  }
+
+  /// Schedules the stored wake-up reminder against the platform scheduler.
+  static Future<void> syncFromStorage(
+    StorageService storage,
+    NotificationService notifications, {
+    bool onlyIfAlreadyPermitted = false,
+  }) async {
+    final enabled = storage.getSettingBool(
+      AppConstants.keyNotificationsEnabled,
+      defaultValue: true,
+    );
+    if (!enabled) {
+      await notifications.cancelAllReminders();
+      return;
+    }
+    if (onlyIfAlreadyPermitted && !await notifications.areNotificationsEnabled()) {
+      return;
+    }
+
+    final baseHour = storage
+        .getInt(AppConstants.keyWakeUpHour, defaultValue: 7)
+        .clamp(0, 23);
+    final baseMinute = storage
+        .getInt(AppConstants.keyWakeUpMinute, defaultValue: 0)
+        .clamp(0, 59);
+    final delay = storage
+        .getInt(AppConstants.keyWakeUpDelayMinutes, defaultValue: 0)
+        .clamp(0, 60);
+    final repeatDays = parseRepeatDays(
+      storage.getString(AppConstants.keyWakeUpDays),
+    );
+    final vibration = storage.getSettingBool(
+      AppConstants.keyVibrationEnabled,
+      defaultValue: true,
+    );
+
+    final totalMinutes = (baseHour * 60 + baseMinute + delay) % (24 * 60);
+    await notifications.scheduleWakeUpRoutine(
+      hour: totalMinutes ~/ 60,
+      minute: totalMinutes % 60,
+      repeatDays: repeatDays,
+      vibrationsEnabled: vibration,
+    );
+  }
+
   void _initScheduleData() {
     _wakeUpHour = _storageService
         .getInt(AppConstants.keyWakeUpHour, defaultValue: 7)
@@ -47,19 +104,9 @@ class ScheduleViewModel extends ChangeNotifier {
       AppConstants.keyNotificationsEnabled,
       defaultValue: true,
     );
-
-    final rawDays = _storageService.getString(AppConstants.keyWakeUpDays);
-    if (rawDays != null && rawDays.trim().isNotEmpty) {
-      final parsed = rawDays
-          .split(',')
-          .map((e) => int.tryParse(e.trim()))
-          .whereType<int>()
-          .where((d) => d >= 1 && d <= 7)
-          .toSet();
-      _repeatDays = parsed.isNotEmpty ? parsed : Set<int>.from(everyDay);
-    } else {
-      _repeatDays = Set<int>.from(everyDay);
-    }
+    _repeatDays = parseRepeatDays(
+      _storageService.getString(AppConstants.keyWakeUpDays),
+    );
     notifyListeners();
   }
 
@@ -70,7 +117,7 @@ class ScheduleViewModel extends ChangeNotifier {
       AppConstants.keyWakeUpHour: _wakeUpHour.toString(),
       AppConstants.keyWakeUpMinute: _wakeUpMinute.toString(),
     });
-    await _rescheduleNotifications();
+    await _rescheduleNotifications(requestPermissionIfNeeded: true);
   }
 
   Future<void> updateDelayMinutes(int minutes) async {
@@ -79,21 +126,37 @@ class ScheduleViewModel extends ChangeNotifier {
       AppConstants.keyWakeUpDelayMinutes,
       _delayMinutes,
     );
-    await _rescheduleNotifications();
+    await _rescheduleNotifications(requestPermissionIfNeeded: true);
   }
 
-  Future<void> toggleReminder(bool enabled) async {
-    _reminderEnabled = enabled;
+  Future<bool> toggleReminder(bool enabled) async {
+    if (enabled) {
+      final granted = await _notificationService.requestPermissions();
+      if (!granted) {
+        _reminderEnabled = false;
+        await _storageService.saveSettingBool(
+          AppConstants.keyNotificationsEnabled,
+          false,
+        );
+        await _notificationService.cancelAllReminders();
+        return false;
+      }
+      _reminderEnabled = true;
+      await _storageService.saveSettingBool(
+        AppConstants.keyNotificationsEnabled,
+        true,
+      );
+      await _rescheduleNotifications(requestPermissionIfNeeded: false);
+      return true;
+    }
+
+    _reminderEnabled = false;
     await _storageService.saveSettingBool(
       AppConstants.keyNotificationsEnabled,
-      enabled,
+      false,
     );
-    if (enabled) {
-      await _notificationService.requestPermissions();
-      await _rescheduleNotifications();
-    } else {
-      await _notificationService.cancelAllReminders();
-    }
+    await _notificationService.cancelAllReminders();
+    return true;
   }
 
   Future<void> toggleDay(int weekday) async {
@@ -116,24 +179,32 @@ class ScheduleViewModel extends ChangeNotifier {
       AppConstants.keyWakeUpDays,
       sorted.join(','),
     );
-    await _rescheduleNotifications();
+    await _rescheduleNotifications(requestPermissionIfNeeded: true);
   }
 
-  Future<void> _rescheduleNotifications() async {
+  Future<void> _rescheduleNotifications({
+    required bool requestPermissionIfNeeded,
+  }) async {
     if (!_reminderEnabled) return;
 
-    final vibration = _storageService.getSettingBool(
-      AppConstants.keyVibrationEnabled,
-      defaultValue: true,
-    );
+    if (requestPermissionIfNeeded) {
+      final alreadyEnabled =
+          await _notificationService.areNotificationsEnabled();
+      if (!alreadyEnabled) {
+        final granted = await _notificationService.requestPermissions();
+        if (!granted) {
+          _reminderEnabled = false;
+          await _storageService.saveSettingBool(
+            AppConstants.keyNotificationsEnabled,
+            false,
+          );
+          await _notificationService.cancelAllReminders();
+          return;
+        }
+      }
+    }
 
-    final totalMinutes = (_wakeUpHour * 60 + _wakeUpMinute + _delayMinutes) % (24 * 60);
-    await _notificationService.scheduleWakeUpRoutine(
-      hour: totalMinutes ~/ 60,
-      minute: totalMinutes % 60,
-      repeatDays: _repeatDays,
-      vibrationsEnabled: vibration,
-    );
+    await syncFromStorage(_storageService, _notificationService);
   }
 
   String get formattedWakeUpTime => formatTime(_wakeUpHour, _wakeUpMinute);
